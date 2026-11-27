@@ -290,7 +290,7 @@
       }
     }
   },
-  "outputStyle": "default",
+  "outputStyle": "Explanatory",
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true,
@@ -300,19 +300,27 @@
         "*.githubusercontent.com",
         "*.anthropic.com"
       ],
-      "allowUnixSockets": ["/run/user/1000/agent-browser"]
+      "allowUnixSockets": [
+        "/run/user/1000/agent-browser"
+      ]
     },
     "filesystem": {
-      "allowWrite": ["/tmp"]
+      "allowWrite": [
+        "/tmp"
+      ]
     },
-    "excludedCommands": ["docker:*", "git:*", "with-secrets:*"]
+    "excludedCommands": [
+      "docker:*",
+      "git:*",
+      "with-secrets:*"
+    ]
   },
   "feedbackDrafts": "notify",
   "effortLevel": "low",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium",
-      "autoCompactWindow": 400000
+      "autoCompactWindow": 250000
     }
   },
   "advisorModel": "opus",
