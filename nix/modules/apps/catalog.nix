@@ -31,9 +31,15 @@
     "1password" = {
       bundles = [ "security" ];
       requirements = {
+        systems = [
+          "x86_64-linux"
+          "x86_64-darwin"
+          "aarch64-darwin"
+        ];
         operatingSystems = [
           "arch"
           "darwin"
+          "fedora"
         ];
         hasDesktop = true;
       };
@@ -46,6 +52,17 @@
           "1password"
           "1password-cli"
         ];
+        nativePackages.fedora.dnf = {
+          packages = [
+            "1password"
+            "1password-cli"
+          ];
+          repositories."1password" = {
+            baseurl = "https://downloads.1password.com/linux/rpm/stable/$basearch";
+            gpgkey = "https://downloads.1password.com/linux/keys/1password.asc";
+            repoGpgCheck = true;
+          };
+        };
       };
     };
     android-tools = {

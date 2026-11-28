@@ -80,13 +80,20 @@ class Backend:
         for name, repository in repositories.items():
             if not NAME.fullmatch(name) or not isinstance(repository, dict):
                 fail("Invalid native repository declaration.")
-            if set(repository) != {"baseurl", "gpgkey"} or any(
-                not isinstance(value, str)
-                or not value.startswith("https://")
-                or any(char.isspace() for char in value)
-                for value in repository.values()
+            if (
+                not {"baseurl", "gpgkey"} <= set(repository)
+                or set(repository) - {"baseurl", "gpgkey", "repoGpgCheck"}
+                or any(
+                    not isinstance(repository[key], str)
+                    or not repository[key].startswith("https://")
+                    or any(char.isspace() for char in repository[key])
+                    for key in ("baseurl", "gpgkey")
+                )
+                or not isinstance(repository.get("repoGpgCheck", False), bool)
             ):
-                fail(f"Repository {name} requires HTTPS baseurl and gpgkey values.")
+                fail(
+                    f"Invalid HTTPS URLs or metadata signature setting for repository {name}."
+                )
 
     def check_prerequisites(self, desired, helper):
         required = {
@@ -236,7 +243,9 @@ class Backend:
         return (
             f"[native-packages-{name}]\nname=Native packages: {name}\n"
             f"baseurl={repository['baseurl']}\nenabled=1\n"
-            f"gpgcheck=1\ngpgkey={repository['gpgkey']}\n"
+            "gpgcheck=1\n"
+            + ("repo_gpgcheck=1\n" if repository.get("repoGpgCheck", False) else "")
+            + f"gpgkey={repository['gpgkey']}\n"
         )
 
     def repository_plan(self, receipt):

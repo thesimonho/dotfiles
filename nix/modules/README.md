@@ -51,6 +51,8 @@ or version selectors. Supported mapping fields are `arch.pacman`, `arch.aur`, `a
 `darwin.homebrew.formulae`, `darwin.homebrew.casks`, and `fedora.dnf`.
 Application `requirements` describe real application constraints; package
 names and package-source requirements belong in the platform mapping.
+Set `repoGpgCheck = true` when a Fedora repository provides signed metadata;
+package signature checks remain enabled for all declared repositories.
 
 Both app and AI domains aggregate selected native declarations. A package stays desired until its last declaration disappears. Missing or empty host mappings fail evaluation with the domain/application name. Conflicting repository definitions also fail rather than choosing one silently.
 

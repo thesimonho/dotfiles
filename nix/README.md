@@ -61,11 +61,11 @@ After installation:
 
 1. Sign in to 1Password and enable its own **start at login** setting.
 2. Enable the **SSH agent** and **CLI integration** under Developer settings, and desktop integration in the browser extension. Configure system authentication if desired.
-3. From `nix/`, run `mise run onepassword-check`. It checks native CLI/MCP integration and attempts authentication without printing vault contents. See `scripts/README.md` for package-upgrade troubleshooting.
+3. On Arch, run `mise run onepassword-check` from `nix/`. It checks native CLI/MCP integration and attempts authentication without printing vault contents. See `scripts/README.md` for package-upgrade troubleshooting.
 
 SSH approvals and CLI approvals are separate. CLI authorization is terminal-session scoped; new sessions and MCP server restarts can prompt again. Vault locking can interrupt both. Already-running processes retain injected credentials until they exit. See the [CLI authorization model](https://www.1password.dev/cli/app-integration-security) and [SSH agent settings](https://www.1password.dev/ssh/agent/security).
 
-Arch SSH authentication, signing and runtime injection have been checked live. macOS is configured but runtime-unverified. The diagnostic does not establish offline access, recovery, or unattended approval handling; check those workflows before relying on them.
+Arch SSH authentication, signing and runtime injection have been checked live. Fedora and macOS are configured but runtime-unverified. The diagnostic does not establish offline access, recovery, or unattended approval handling; check those workflows before relying on them.
 
 ## Runtime secrets
 

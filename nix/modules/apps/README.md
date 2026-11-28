@@ -10,7 +10,7 @@ agent:
 
 On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-package reconciler. Update it through the normal AUR workflow; use the launcher to install and update individual Craft apps with their native packages. The AUR recipe currently omits `craft-ai-mcp`; no local override is applied. AppImages are detected before native packages, so remove old copies when changing installation format.
 
-The `security` bundle selects native 1Password on graphical Arch and macOS hosts. `nix/modules/onepassword.nix` owns platform paths and the `with-secrets` launcher; startup belongs to the app's own setting. See [authentication setup](../../README.md#authentication).
+The `security` bundle selects native 1Password on graphical x86-64 Arch and Fedora hosts and on macOS. Fedora uses 1Password's signed RPM repository for the app and CLI. Its desktop RPM is not available for ARM; see [1Password's Linux installation options](https://support.1password.com/install-linux/) for a manual ARM installation. `nix/modules/onepassword.nix` owns platform paths and the `with-secrets` launcher; startup belongs to the app's own setting. See [authentication setup](../../README.md#authentication).
 
 The inline `support.gamedev-editor` entry in `catalog.nix` contributes the Arch game editor integration through the `gamedev` bundle. It installs an executable Flatpak bridge named `code`, a host Ghostty/Neovim launcher, and `gamedev-configure`. Host Neovim comes from the common Neovim module; Ghostty comes from the desktop bundle. Other Linux platforms can install the game Flatpaks without this Arch editor integration.
 

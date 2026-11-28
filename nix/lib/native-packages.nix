@@ -54,6 +54,11 @@ rec {
                 options = {
                   baseurl = mkOption { type = https; };
                   gpgkey = mkOption { type = https; };
+                  repoGpgCheck = mkOption {
+                    type = types.bool;
+                    default = false;
+                    description = "Verify signed repository metadata in addition to packages.";
+                  };
                 };
               }
             );
