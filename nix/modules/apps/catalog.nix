@@ -56,6 +56,12 @@
       };
       bundles = [ ];
     };
+    artcraft-launcher = {
+      bundles = [ "desktop" ];
+      requirements.operatingSystems = [ "arch" ];
+      requirements.hasDesktop = true;
+      contributions.nativePackages.arch.aur = [ "artcraft-launcher-bin" ];
+    };
     ast-grep = {
       contributions.packages = [ pkgs.ast-grep ];
       bundles = [ "dev" ];

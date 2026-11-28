@@ -8,6 +8,8 @@ agent:
 
 `catalog.nix` declares selectable applications and supporting integrations. `default.nix` resolves host selection and adapts Flatpak declarations. Keep application-specific behavior out of that shared adapter.
 
+On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-package reconciler. Update it through the normal AUR workflow; use the launcher to install and update individual Craft apps with their native packages. The AUR recipe currently omits `craft-ai-mcp`; no local override is applied. AppImages are detected before native packages, so remove old copies when changing installation format.
+
 The `security` bundle selects native 1Password on graphical Arch and macOS hosts. `nix/modules/onepassword.nix` owns platform paths and the `with-secrets` launcher; startup belongs to the app's own setting. See [authentication setup](../../README.md#authentication).
 
 The inline `support.gamedev-editor` entry in `catalog.nix` contributes the Arch game editor integration through the `gamedev` bundle. It installs an executable Flatpak bridge named `code`, a host Ghostty/Neovim launcher, and `gamedev-configure`. Host Neovim comes from the common Neovim module; Ghostty comes from the desktop bundle. Other Linux platforms can install the game Flatpaks without this Arch editor integration.
