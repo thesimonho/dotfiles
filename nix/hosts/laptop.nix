@@ -23,11 +23,11 @@
         "gamedev"
       ];
       enabled = [
-        "ffmpeg"
         "google-chrome"
         "onlyoffice"
         "wl-clipboard"
       ];
+      disabled = [ "discord" ];
     };
     ai = {
       bundles = [

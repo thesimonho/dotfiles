@@ -29,7 +29,10 @@
       bundles = [ "cli" ];
     };
     "1password" = {
-      bundles = [ "security" ];
+      bundles = [
+        "desktop"
+        "security"
+      ];
       requirements = {
         systems = [
           "x86_64-linux"
@@ -74,10 +77,23 @@
       bundles = [ ];
     };
     artcraft-launcher = {
-      bundles = [ "desktop" ];
-      requirements.operatingSystems = [ "arch" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
       requirements.hasDesktop = true;
-      contributions.nativePackages.arch.aur = [ "artcraft-launcher-bin" ];
+      contributions.nativePackages = {
+        arch.aur = [ "artcraft-launcher-bin" ];
+        fedora.dnf = {
+          packages = [ "artcraft-launcher" ];
+          repositories.artcraft = {
+            baseurl = "https://getartcraft.com/rpm";
+            gpgkey = "https://getartcraft.com/keys/artcraft.asc";
+            repoGpgCheck = true;
+          };
+        };
+      };
+      bundles = [ "desktop" ];
     };
     ast-grep = {
       contributions.packages = [ pkgs.ast-grep ];
@@ -247,11 +263,19 @@
       requirements.operatingSystems = [
         "arch"
         "darwin"
+        "fedora"
       ];
       requirements.hasDesktop = true;
       contributions.nativePackages = {
         arch.pacman = [ "ghostty" ];
         darwin.homebrew.casks = [ "ghostty" ];
+        fedora.dnf = {
+          packages = [ "ghostty" ];
+          repositories.ghostty-copr = {
+            baseurl = "https://download.copr.fedorainfracloud.org/results/scottames/ghostty/fedora-$releasever-$basearch/";
+            gpgkey = "https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg";
+          };
+        };
       };
       bundles = [ "desktop" ];
     };
