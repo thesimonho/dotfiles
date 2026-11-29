@@ -632,7 +632,7 @@
         ];
       };
     };
-    kde-graphics-meta = {
+    kde-graphics = {
       bundles = [ "desktop" ];
       requirements.operatingSystems = [
         "arch"
@@ -640,21 +640,13 @@
       ];
       requirements.desktops = [ "kde" ];
       contributions.nativePackages = {
-        arch.pacman = [ "kde-graphics-meta" ];
-        fedora.dnf.packages = [
-          "arianna"
+        arch.pacman = [
           "gwenview"
           "kamera"
-          "kcolorchooser"
-          "kdegraphics-thumbnailers"
-          "kgraphviewer"
-          "kimagemapeditor"
-          "koko"
-          "kolourpaint"
-          "kruler"
-          "okular"
-          "skanlite"
-          "svgpart"
+        ];
+        fedora.dnf.packages = [
+          "gwenview"
+          "kamera"
         ];
       };
     };

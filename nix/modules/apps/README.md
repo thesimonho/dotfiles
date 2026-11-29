@@ -12,7 +12,7 @@ On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-
 
 On Fedora, the desktop bundle installs ArtCraft Launcher and Ghostty through DNF. ArtCraft uses the [official signed RPM repository](https://getartcraft.com/rpm/artcraft.repo), so normal DNF upgrades update the launcher without a catalog pin. Ghostty uses the [signed Ghostty COPR](https://ghostty.org/docs/install/binary#fedora).
 
-Fedora KDE uses Discover with PackageKit and Flatpak support in place of Shelly. It installs `flatpak-kcm` directly and declares the individual graphics and system RPMs that correspond to Arch's KDE metapackages.
+Fedora KDE uses Discover with PackageKit and Flatpak support in place of Shelly. It installs `flatpak-kcm` directly and declares individual RPMs for the KDE system tools because Fedora installations may ship different defaults. The KDE graphics selection installs only Gwenview and Kamera on Arch and Fedora, without the graphics metapackage.
 
 The `security` bundle selects native 1Password on graphical x86-64 Arch and Fedora hosts and on macOS. Fedora uses 1Password's signed RPM repository for the app and CLI. Its desktop RPM is not available for ARM; see [1Password's Linux installation options](https://support.1password.com/install-linux/) for a manual ARM installation. `nix/modules/onepassword.nix` owns platform paths and the `with-secrets` launcher; startup belongs to the app's own setting. See [authentication setup](../../README.md#authentication).
 
