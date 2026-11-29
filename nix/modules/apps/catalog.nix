@@ -586,10 +586,7 @@
         };
       };
     android-udev = {
-      requirements.operatingSystems = [
-        "arch"
-        "fedora"
-      ];
+      requirements.operatingSystems = [ "arch" ];
       contributions.nativePackages.arch.pacman = [ "android-udev" ];
       bundles = [ ];
     };
