@@ -12,9 +12,11 @@ On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-
 
 On Fedora, the desktop bundle installs ArtCraft Launcher and Ghostty through DNF. ArtCraft uses the [official signed RPM repository](https://getartcraft.com/rpm/artcraft.repo), so normal DNF upgrades update the launcher without a catalog pin. Ghostty uses the [signed Ghostty COPR](https://ghostty.org/docs/install/binary#fedora).
 
+Fedora KDE uses Discover with PackageKit and Flatpak support in place of Shelly. It installs `flatpak-kcm` directly and declares the individual graphics and system RPMs that correspond to Arch's KDE metapackages.
+
 The `security` bundle selects native 1Password on graphical x86-64 Arch and Fedora hosts and on macOS. Fedora uses 1Password's signed RPM repository for the app and CLI. Its desktop RPM is not available for ARM; see [1Password's Linux installation options](https://support.1password.com/install-linux/) for a manual ARM installation. `nix/modules/onepassword.nix` owns platform paths and the `with-secrets` launcher; startup belongs to the app's own setting. See [authentication setup](../../README.md#authentication).
 
-The inline `support.gamedev-editor` entry in `catalog.nix` contributes the Arch game editor integration through the `gamedev` bundle. It installs an executable Flatpak bridge named `code`, a host Ghostty/Neovim launcher, and `gamedev-configure`. Host Neovim comes from the common Neovim module; Ghostty comes from the desktop bundle. Other Linux platforms can install the game Flatpaks without this Arch editor integration.
+The inline `support.gamedev-editor` entry in `catalog.nix` contributes the game editor integration on Arch and Fedora through the `gamedev` bundle. It installs an executable Flatpak bridge named `code`, a host Ghostty/Neovim launcher, and `gamedev-configure`. Host Neovim comes from the common Neovim module and Ghostty comes from the desktop bundle.
 
 Unreal Engine is installed by hand from Epic's Linux zip at `~/.local/share/UnrealEngine/5.8.4`; no package manager owns it. The same entry adds an `unreal-editor` wrapper and its desktop launcher. The wrapper prepends a store-only `code` shim to Unreal's PATH. Unreal's default Linux accessor (Visual Studio Code) runs `type -p code`, so it reaches Neovim, while the real `/usr/bin/code` stays VS Code everywhere else. Starting `UnrealEditor` directly bypasses the bridge. Update the version path in the wrapper and launcher after an engine upgrade.
 

@@ -74,6 +74,11 @@ rec {
                     default = false;
                     description = "Verify signed repository metadata in addition to packages.";
                   };
+                  bootstrapPackage = mkOption {
+                    type = types.nullOr (types.strMatching "[a-zA-Z0-9_+][a-zA-Z0-9._+\\-]*");
+                    default = null;
+                    description = "Use this repository only while installing this RPM, which supplies its own update repository.";
+                  };
                 };
               }
             );

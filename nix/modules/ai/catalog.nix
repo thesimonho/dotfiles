@@ -2,6 +2,7 @@
   inputs,
   pkgsUnstable,
   pkgs ? pkgsUnstable,
+  os,
   system,
   symlinkConfig,
 }:
@@ -70,17 +71,30 @@ in
         "vault.models"
         "vault.developer-tools"
       ];
-      contributions.desktopEntries."com.anthropic.Claude" = ./launchers/com.anthropic.Claude.desktop;
+      contributions.desktopEntries =
+        if os == "arch" then
+          { "com.anthropic.Claude" = ./launchers/com.anthropic.Claude.desktop; }
+        else
+          { };
       contributions.nativePackages = {
         # CachyOS supplies the native Cowork VM dependencies and firmware paths.
         arch.pacman = [ "claude-desktop" ];
         darwin.homebrew.casks = [ "claude" ];
+        fedora.dnf = {
+          packages = [ "claude-desktop-unofficial" ];
+          repositories.claude-desktop = {
+            baseurl = "https://pkg.claude-desktop-debian.dev/rpm/$basearch";
+            gpgkey = "https://pkg.claude-desktop-debian.dev/KEY.gpg";
+            repoGpgCheck = true;
+          };
+        };
       };
       requirements = {
         systems = linuxSystems ++ [ "aarch64-darwin" ];
         operatingSystems = [
           "arch"
           "darwin"
+          "fedora"
         ];
         hasDesktop = true;
       };
@@ -101,17 +115,31 @@ in
         "vault.models"
         "vault.developer-tools"
       ];
-      contributions.desktopEntries."codex-desktop" = ./launchers/codex-desktop.desktop;
+      contributions.desktopEntries =
+        if os == "fedora" then
+          { chatgpt = ./launchers/chatgpt.desktop; }
+        else
+          { codex-desktop = ./launchers/codex-desktop.desktop; };
       contributions.nativePackages = {
         arch.aur = [ "codex-desktop-git" ];
         arch.aurBuilds.codex-desktop-git = "${codexNativeBuild}";
         darwin.homebrew.casks = [ "chatgpt" ];
+        fedora.dnf = {
+          packages = [ "chatgpt" ];
+          repositories.chatgpt = {
+            baseurl = "https://persistent.oaistatic.com/codex-app-prod/linux/rpm/$basearch";
+            gpgkey = "https://persistent.oaistatic.com/codex-app-prod/linux/repository-signing-key.gpg";
+            repoGpgCheck = true;
+            bootstrapPackage = "chatgpt";
+          };
+        };
       };
       requirements = {
         systems = linuxSystems ++ [ "aarch64-darwin" ];
         operatingSystems = [
           "arch"
           "darwin"
+          "fedora"
         ];
         hasDesktop = true;
       };

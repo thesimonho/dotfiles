@@ -13,6 +13,12 @@ agent:
 
 Client UI changes remain local unless deliberately added to the tracked baseline.
 
+## Fedora desktop agents
+
+The `agents` bundle installs the official `chatgpt` RPM from OpenAI's signed repository. That source is used only for the initial DNF transaction. The RPM owns its update repository, so a manually installed copy stays in place without a second repository. The Fedora launcher uses the RPM's `chatgpt.desktop` ID and `/usr/bin/chatgpt` command. Arch keeps its separate community package and launcher.
+
+Anthropic publishes a Debian package for its Linux beta. Fedora uses the signed `claude-desktop-unofficial` RPM from [Claude Desktop for Linux](https://github.com/aaddrick/claude-desktop-debian), a community repack of Anthropic's Linux app. The RPM supplies its own launcher and uses Claude sign-in. It does not get the Arch launcher's 1Password injection.
+
 ## Secret-enabled desktop launchers
 
 Catalog entries can declare `secrets.provides` and `secrets.requires` and map installed desktop IDs to checked-in `launchers/*.desktop` paths through `contributions.desktopEntries`. The shared catalog adapter wraps main and action commands through the configured `with-secrets` helper on Linux. The adapter preserves file contents except for wrapping each `Exec=` line, including desktop actions. Home Manager installs overrides in the user XDG applications directory with the same IDs, preserving normal menu and pin names. Preserve file/URL field codes, MIME types, startup class, and relevant actions when editing an entry. CLI entries declare an absolute `command`; the shared adapter generates normal-name wrappers. See `AI/README.md` for the provider/group contract. macOS native launch wrapping is not implemented.

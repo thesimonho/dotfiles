@@ -384,10 +384,19 @@
     };
     shelly = {
       bundles = [ "desktop" ];
-      requirements.operatingSystems = [ "arch" ];
       requirements.hasDesktop = true;
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
       contributions.nativePackages = {
         arch.pacman = [ "shelly" ];
+        # Discover is Fedora KDE's graphical RPM and Flatpak manager.
+        fedora.dnf.packages = [
+          "plasma-discover"
+          "plasma-discover-flatpak"
+          "plasma-discover-packagekit"
+        ];
       };
     };
     slack = {
@@ -545,7 +554,10 @@
       in
       {
         bundles = [ "gamedev" ];
-        requirements.operatingSystems = [ "arch" ];
+        requirements.operatingSystems = [
+          "arch"
+          "fedora"
+        ];
         requirements.hasDesktop = true;
         contributions = {
           packages = [
@@ -595,10 +607,14 @@
     };
     flatpak-kcm = {
       bundles = [ "desktop" ];
-      requirements.operatingSystems = [ "arch" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
       requirements.desktops = [ "kde" ];
       contributions.nativePackages = {
         arch.pacman = [ "flatpak-kcm" ];
+        fedora.dnf.packages = [ "flatpak-kcm" ];
       };
     };
     gnome-keyring = {
@@ -618,18 +634,49 @@
     };
     kde-graphics-meta = {
       bundles = [ "desktop" ];
-      requirements.operatingSystems = [ "arch" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
       requirements.desktops = [ "kde" ];
       contributions.nativePackages = {
         arch.pacman = [ "kde-graphics-meta" ];
+        fedora.dnf.packages = [
+          "arianna"
+          "gwenview"
+          "kamera"
+          "kcolorchooser"
+          "kdegraphics-thumbnailers"
+          "kgraphviewer"
+          "kimagemapeditor"
+          "koko"
+          "kolourpaint"
+          "kruler"
+          "okular"
+          "skanlite"
+          "svgpart"
+        ];
       };
     };
     kde-system-meta = {
       bundles = [ "desktop" ];
-      requirements.operatingSystems = [ "arch" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
       requirements.desktops = [ "kde" ];
       contributions.nativePackages = {
         arch.pacman = [ "kde-system-meta" ];
+        fedora.dnf.packages = [
+          "dolphin"
+          "kcron"
+          "kde-inotify-survey"
+          "kde-partitionmanager"
+          "khelpcenter"
+          "kio-admin"
+          "kjournald"
+          "ksystemlog"
+        ];
       };
     };
     kio-gdrive = {

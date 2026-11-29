@@ -17,6 +17,7 @@ let
   };
 
   catalogData = import ./catalog.nix {
+    inherit (config.my) os;
     inherit
       inputs
       pkgsUnstable

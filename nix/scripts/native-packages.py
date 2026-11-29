@@ -73,6 +73,7 @@ class Backend:
     def __init__(self, native_platform, repositories):
         self.platform = native_platform
         self.repositories = repositories
+        self.bootstrap_repositories = {}
         if not isinstance(repositories, dict):
             fail("Repository declarations must be an object.")
         if repositories and native_platform != "fedora":
@@ -80,9 +81,10 @@ class Backend:
         for name, repository in repositories.items():
             if not NAME.fullmatch(name) or not isinstance(repository, dict):
                 fail("Invalid native repository declaration.")
+            bootstrap = repository.get("bootstrapPackage")
             if (
                 not {"baseurl", "gpgkey"} <= set(repository)
-                or set(repository) - {"baseurl", "gpgkey", "repoGpgCheck"}
+                or set(repository) - {"baseurl", "gpgkey", "repoGpgCheck", "bootstrapPackage"}
                 or any(
                     not isinstance(repository[key], str)
                     or not repository[key].startswith("https://")
@@ -94,6 +96,15 @@ class Backend:
                 fail(
                     f"Invalid HTTPS URLs or metadata signature setting for repository {name}."
                 )
+            if bootstrap is not None:
+                if (
+                    not isinstance(bootstrap, str)
+                    or not NAME.fullmatch(bootstrap)
+                    or bootstrap in self.bootstrap_repositories
+                    or not repository.get("repoGpgCheck")
+                ):
+                    fail(f"Invalid or duplicate bootstrap package for repository {name}.")
+                self.bootstrap_repositories[bootstrap] = name
 
     def check_prerequisites(self, desired, helper):
         required = {
@@ -158,7 +169,20 @@ class Backend:
         if backend in ("homebrewFormula", "homebrewCask"):
             flag = "--formula" if backend == "homebrewFormula" else "--cask"
             return ["brew", "install", flag, "--", name]
-        return ["sudo", "dnf", "install", "--", name]
+        args = ["sudo", "dnf"]
+        if name in self.bootstrap_repositories:
+            repo = self.bootstrap_repositories[name]
+            source = self.repositories[repo]
+            repo_id = f"native-packages-{repo}"
+            args.extend(
+                [
+                    f"--repofrompath={repo_id},{source['baseurl']}",
+                    f"--setopt={repo_id}.gpgkey={source['gpgkey']}",
+                    f"--setopt={repo_id}.gpgcheck=1",
+                    f"--setopt={repo_id}.repo_gpgcheck=1",
+                ]
+            )
+        return [*args, "install", "--", name]
 
     def protection_plan(self, desired, installed):
         if self.platform != "arch":
@@ -269,7 +293,9 @@ class Backend:
             or not re.fullmatch("[0-9a-f]{64}", pending["digest"])
         ):
             fail("Invalid repository journal.")
-        for name in self.repositories:
+        for name, repository in self.repositories.items():
+            if repository.get("bootstrapPackage") is not None:
+                continue
             path = self.repository_path(name)
             if path.is_symlink():
                 fail(f"Refusing repository symlink: {path}")
@@ -391,6 +417,8 @@ def load_manifest(path, host):
         os.environ["HOMEBREW_NO_AUTOREMOVE"] = "1"
         os.environ["HOMEBREW_NO_AUTO_UPDATE"] = "1"
     desired = package_map(manifest.get("packages"), native_platform)
+    if any(desired.get(name) != "dnf" for name in backend.bootstrap_repositories):
+        fail("Bootstrap repositories must name declared DNF packages.")
     backend.aur_builds = manifest.get("aurBuilds", {})
     if not isinstance(backend.aur_builds, dict) or any(
         desired.get(name) != "aur"

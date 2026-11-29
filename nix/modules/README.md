@@ -74,6 +74,8 @@ On Arch, apply marks every declared installed package explicitly installed befor
 
 A native failure leaves Home Manager activated and stops the recipe before generation cleanup. Retry with `native-packages apply --host <host>`. The first bootstrap switch also reconciles after activation. Both paths require reconciliation to succeed; a missing manifest is an error, not a reason to skip it.
 
+On Fedora, set `bootstrapPackage` on a repository only when that RPM owns its own update repository. It must name a declared DNF package and require signed repository metadata. DNF sees this source only for that package's installation. The reconciler does not write a second `.repo` file or adopt an already installed RPM.
+
 The adapter does not bootstrap package managers or update the system. Continue
 ordinary native package upgrades separately. VS Code mappings follow
 [Microsoft's Linux instructions](https://code.visualstudio.com/docs/setup/linux)
