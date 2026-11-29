@@ -56,6 +56,8 @@ Bootstrap runs as your normal user with sudo available. Linux needs apt-get, dnf
 
 Bootstrap reuses an existing Nix install. On Fedora-family Linux with the `nix` and `nix-daemon` RPMs available, it installs them with DNF and starts the daemon. The upstream Linux shell installer is only used when SELinux is inactive. On other SELinux systems, install Nix with a compatible installer before running bootstrap. Bootstrap does not change SELinux mode.
 
+Bootstrap accepts the checkout’s flake settings for its Nix commands, including Home Manager’s child commands. It does not turn on automatic acceptance in the system Nix config. Package and authentication prompts are unchanged.
+
 After Nix setup and repository sync, bootstrap evaluates the requested host and runs its packaged `native-packages check` before Home Manager activation. Existing Homebrew installations are discovered in `/opt/homebrew/bin` or `/usr/local/bin` if needed. Missing Homebrew, an AUR helper, or other backend tools must be installed before retrying; bootstrap does not install new package managers automatically. Native reconciliation uses the packaged command directly, so a fresh shell does not need its newly activated profile on PATH yet.
 
 ## Preview bundle contents before switching

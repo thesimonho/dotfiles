@@ -82,8 +82,9 @@ FLAKE_DIR="${REPO_DIR}/${FLAKE_SUBDIR}"
 # Helpers
 # -----------------------------
 nix_cmd() {
-  # Always pass experimental features so fresh installs work even before config is set.
-  nix --extra-experimental-features "nix-command flakes" "$@"
+  # Home Manager starts its own Nix commands, which do not inherit CLI flags.
+  NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}accept-flake-config = true" \
+    nix --extra-experimental-features "nix-command flakes" "$@"
 }
 
 detect_pkgmgr() {
@@ -219,7 +220,7 @@ add_homebrew_to_path() {
 }
 
 native_cmd() {
-  nix_cmd run --accept-flake-config \
+  nix_cmd run \
     "$FLAKE_DIR#homeConfigurations.$HOST.config.my.nativePackages.package" -- "$@" --host "$HOST"
 }
 
@@ -227,7 +228,7 @@ check_host_prerequisites() (
   local manifest
   manifest=$(mktemp)
   trap 'rm -f "$manifest"' EXIT
-  nix_cmd eval --accept-flake-config --json \
+  nix_cmd eval --json \
     "$FLAKE_DIR#homeConfigurations.$HOST.config.my.nativePackages.manifest" >"$manifest"
   native_cmd check --manifest "$manifest"
 
@@ -416,7 +417,7 @@ apply_host() {
   echo "==> Applying host: $host"
   echo "==> Flake dir: $FLAKE_DIR"
 
-  nix_cmd run --accept-flake-config "$FLAKE_DIR#hm" -- \
+  nix_cmd run "$FLAKE_DIR#hm" -- \
     switch --flake "$FLAKE_DIR#$host"
 }
 
