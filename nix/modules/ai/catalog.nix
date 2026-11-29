@@ -78,6 +78,10 @@ in
       };
       requirements = {
         systems = linuxSystems ++ [ "aarch64-darwin" ];
+        operatingSystems = [
+          "arch"
+          "darwin"
+        ];
         hasDesktop = true;
       };
       bundles = [ "agents" ];
@@ -105,6 +109,10 @@ in
       };
       requirements = {
         systems = linuxSystems ++ [ "aarch64-darwin" ];
+        operatingSystems = [
+          "arch"
+          "darwin"
+        ];
         hasDesktop = true;
       };
       bundles = [ "agents" ];

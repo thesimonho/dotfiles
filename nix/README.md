@@ -31,6 +31,7 @@ nix/
     checks.nix             # host evaluations + catalog behavior checks
   hosts/
     desktop.nix            # arch + KDE + CUDA workstation
+    laptop.nix             # Fedora-family + KDE laptop
     work-macbook.nix       # aarch64-darwin + metal
   modules/
     system.nix             # my.* identity options surface
@@ -52,6 +53,20 @@ nix/
 Bootstrap runs as your normal user with sudo available. Linux needs apt-get, dnf, or pacman. It refreshes APT metadata, accepts DNF’s “updates available” result without hiding actual errors, and runs a full `pacman -Syu` on Arch before installing prerequisites. Update failures stop bootstrap. Linux installer prerequisites include curl, CA certificates, tar and xz, plus Fedora’s existing awk/development-tools setup. macOS requires Xcode Command Line Tools to finish installing before bootstrap continues.
 
 After Nix setup and repository sync, bootstrap evaluates the requested host and runs its packaged `native-packages check` before Home Manager activation. Existing Homebrew installations are discovered in `/opt/homebrew/bin` or `/usr/local/bin` if needed. Missing Homebrew, an AUR helper, or other backend tools must be installed before retrying; bootstrap does not install new package managers automatically. Native reconciliation uses the packaged command directly, so a fresh shell does not need its newly activated profile on PATH yet.
+
+## Preview bundle contents before switching
+
+From `nix/` on the laptop, with Nix, mise and Python 3 available:
+
+```sh
+mise run bundle-report laptop
+```
+
+The report groups app and AI catalog entries by enabled bundle and lists explicit host selections separately. It shows excluded and incompatible entries and the direct package targets for the selected ones, including support libraries. No Home Manager activation, installation, or removal is performed.
+
+Native packages are matched by exact package name. Flatpaks are checked separately in the user and default system installations. The current Home Manager profile is checked for references to exact Nix outputs, and store presence alone is not treated as an active installation. The report does not match equivalent apps across package managers or expand transitive dependencies.
+
+Run `mise run bundle-report laptop --catalog-only` to inspect the target without checking local inventory. For a preview of changes to the machine, use `mise run switch laptop --dry-run`.
 
 ## Authentication
 

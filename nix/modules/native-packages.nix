@@ -19,23 +19,7 @@ let
     else
       throw "Conflicting native repository declarations for '${name}'."
   ) (map (mapping: mapping.dnf.repositories) selected);
-  packages =
-    if cfg.platform == "arch" then
-      {
-        pacman = collect (mapping: mapping.pacman);
-        aur = collect (mapping: mapping.aur);
-      }
-    else if cfg.platform == "darwin" then
-      {
-        homebrewFormula = collect (mapping: mapping.homebrew.formulae);
-        homebrewCask = collect (mapping: mapping.homebrew.casks);
-      }
-    else if cfg.platform == "fedora" then
-      {
-        dnf = collect (mapping: mapping.dnf.packages);
-      }
-    else
-      { };
+  packages = lib.mapAttrs (_: collect) (nativeLib.packageFields cfg.platform);
   aurBuilds = lib.zipAttrsWith (
     name: values:
     if lib.all (value: value == builtins.head values) values then

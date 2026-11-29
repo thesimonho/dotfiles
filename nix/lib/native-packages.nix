@@ -17,6 +17,21 @@ let
   https = types.strMatching "https://[^[:space:]]+";
 in
 rec {
+  packageFields =
+    platform:
+    {
+      arch = {
+        pacman = mapping: mapping.pacman;
+        aur = mapping: mapping.aur;
+      };
+      darwin = {
+        homebrewFormula = mapping: mapping.homebrew.formulae;
+        homebrewCask = mapping: mapping.homebrew.casks;
+      };
+      fedora.dnf = mapping: mapping.dnf.packages;
+    }
+    .${platform};
+
   hasValues =
     value:
     if builtins.isAttrs value then

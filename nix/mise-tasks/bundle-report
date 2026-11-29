@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Show selected bundle entries and local package matches without switching"
+#USAGE arg "<host>"
+#USAGE flag "--catalog-only" help="Skip local package inventory checks"
+#USAGE complete "host" run="printf '%s\n' hosts/*.nix | sed 's|hosts/||; s|.nix$||'"
+set -euo pipefail
+args=()
+if "${usage_catalog_only:-false}"; then
+  args+=(--catalog-only)
+fi
+report=$(nix --extra-experimental-features 'nix-command flakes' eval --no-write-lock-file --json ".#bundleReports.${usage_host:?}")
+python3 scripts/bundle-report.py "${args[@]}" <<<"$report"

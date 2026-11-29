@@ -6,7 +6,7 @@ agent:
 
 # Nix runtime scripts
 
-These scripts are packaged by the Home Manager modules. Run the packaged commands so their declared tools and configuration are available.
+Most runtime scripts are packaged by Home Manager. Run the packaged commands so their declared tools and configuration are available. `bundle-report.py` runs directly from the mise task before activation. It reads evaluated catalog JSON and compares exact package identities with local inventories.
 
 `onepassword-check.sh`, run through `mise run onepassword-check` from `nix/`, checks the Arch CLI path, package permissions, Environment support and desktop authentication without printing vault contents. It rejects service-account, Connect and session-token overrides. Command success does not prove prompt usability, SSH signing or offline access.
 

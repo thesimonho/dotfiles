@@ -215,10 +215,22 @@
         name = "desktop";
         system = "x86_64-linux";
       };
+      homeConfigurations.laptop = mkHost {
+        name = "laptop";
+        system = "x86_64-linux";
+      };
       homeConfigurations.work-macbook = mkHost {
         name = "work-macbook";
         system = "aarch64-darwin";
       };
+
+      bundleReports = lib.mapAttrs (
+        host: configuration:
+        import ./lib/bundle-report.nix {
+          inherit lib host;
+          inherit (configuration) config pkgs;
+        }
+      ) self.homeConfigurations;
 
       # `nix flake check` entries. Eval-only — forces module evaluation
       # (catches bundle-rename mistakes, enum violations, failed assertions)
