@@ -86,7 +86,6 @@
     awscli2 = {
       contributions.packages = [ pkgs.awscli2 ];
       bundles = [
-        "dev"
         "cloud"
       ];
     };
@@ -112,10 +111,6 @@
       };
       bundles = [ "communication" ];
     };
-    bitwarden = {
-      flatpak.id = "com.bitwarden.desktop";
-      bundles = [ ];
-    };
     blender = {
       requirements.operatingSystems = [
         "arch"
@@ -131,7 +126,7 @@
     };
     deskflow = {
       flatpak.id = "org.deskflow.deskflow";
-      bundles = [ ];
+      bundles = [ "desktop" ];
     };
     devcontainer = {
       contributions.packages = [ pkgs.devcontainer ];
@@ -219,6 +214,7 @@
     };
     google-cloud-sdk = {
       contributions.packages = [ pkgs.google-cloud-sdk ];
+      bundles = [ "cloud" ];
     };
     godot = {
       requirements.operatingSystems = [
@@ -268,7 +264,7 @@
     };
     glow = {
       contributions.packages = [ pkgs.glow ];
-      bundles = [ ];
+      bundles = [ "cli" ];
     };
     graphviz = {
       contributions.packages = [ pkgs.graphviz ];
@@ -333,6 +329,7 @@
     };
     onlyoffice = {
       flatpak.id = "org.onlyoffice.desktopeditors";
+      bundles = [ "desktop" ];
     };
     partitionmanager = {
       bundles = [ "desktop" ];
@@ -402,8 +399,8 @@
       bundles = [ "cli" ];
     };
     terraform = {
-      bundles = [ "cloud" ];
       contributions.shellAliases.tf = "terraform";
+      bundles = [ "cloud" ];
     };
     trivy = {
       contributions.packages = [ pkgs.trivy ];
@@ -447,7 +444,6 @@
           };
         };
       };
-      bundles = [ "communication" ];
     };
     vscode = {
       secrets.requires = [
