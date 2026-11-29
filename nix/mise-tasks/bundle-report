@@ -8,5 +8,4 @@ args=()
 if "${usage_catalog_only:-false}"; then
   args+=(--catalog-only)
 fi
-report=$(nix --extra-experimental-features 'nix-command flakes' eval --no-write-lock-file --json ".#bundleReports.${usage_host:?}")
-python3 scripts/bundle-report.py "${args[@]}" <<<"$report"
+exec bash scripts/bundle-report "${usage_host:?}" "${args[@]}"

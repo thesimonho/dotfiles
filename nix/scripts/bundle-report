@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: bash nix/scripts/bundle-report <host> [--catalog-only]"
+}
+
+if [[ "${1:-}" == --help || "${1:-}" == -h ]]; then
+  usage
+  exit 0
+fi
+if [[ ! "${1:-}" =~ ^[a-zA-Z0-9_-]+$ ]] || [[ $# -gt 2 ]] ||
+  [[ $# -eq 2 && "$2" != --catalog-only ]]; then
+  usage >&2
+  exit 2
+fi
+
+host="$1"
+shift
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+report=$(nix --extra-experimental-features 'nix-command flakes' eval --no-write-lock-file --json ".#bundleReports.$host")
+exec python3 scripts/bundle-report.py "$@" <<<"$report"

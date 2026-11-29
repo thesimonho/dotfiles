@@ -337,6 +337,19 @@ ensure_flatpak() {
 # -----------------------------
 # Nix (multi-user/daemon)
 # -----------------------------
+fedora_nix_available() (
+  [[ -r /etc/os-release ]] || return 1
+  . /etc/os-release
+  [[ " ${ID:-} ${ID_LIKE:-} " == *" fedora "* ]] || return 1
+  command -v dnf >/dev/null 2>&1 || return 1
+  dnf -q list nix >/dev/null 2>&1 && dnf -q list nix-daemon >/dev/null 2>&1
+)
+
+selinux_active() {
+  [[ -e /sys/fs/selinux/enforce ]] ||
+    { command -v selinuxenabled >/dev/null 2>&1 && selinuxenabled; }
+}
+
 ensure_nix() {
   if command -v nix >/dev/null 2>&1; then
     echo "==> Nix already installed."
@@ -348,8 +361,18 @@ ensure_nix() {
       sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install)
       ;;
     Linux)
-      # Force daemon mode on Linux too.
-      sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --daemon
+      if fedora_nix_available; then
+        echo "==> Installing Nix using Fedora packages..."
+        sudo dnf install -y nix nix-daemon
+        sudo systemctl enable --now nix-daemon
+      elif selinux_active; then
+        echo "Bootstrap cannot use the upstream shell installer while SELinux is active." >&2
+        echo "Keep SELinux enabled. Install Nix with an SELinux-compatible installer, then rerun bootstrap." >&2
+        echo "Installer option: https://github.com/DeterminateSystems/nix-installer" >&2
+        return 1
+      else
+        sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --daemon
+      fi
       ;;
     *)
       echo "Unsupported OS: $OS" >&2
