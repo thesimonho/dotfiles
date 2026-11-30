@@ -680,6 +680,34 @@
         fedora.dnf.packages = [ "kio-gdrive" ];
       };
     };
+    krdc = {
+      bundles = [ "desktop" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
+      requirements.desktops = [ "kde" ];
+      contributions.nativePackages = {
+        # Arch makes FreeRDP optional, but it is required for the RDP client.
+        arch.pacman = [
+          "freerdp"
+          "krdc"
+        ];
+        fedora.dnf.packages = [ "krdc" ];
+      };
+    };
+    krdp = {
+      bundles = [ "desktop" ];
+      requirements.operatingSystems = [
+        "arch"
+        "fedora"
+      ];
+      requirements.desktops = [ "kde" ];
+      contributions.nativePackages = {
+        arch.pacman = [ "krdp" ];
+        fedora.dnf.packages = [ "krdp" ];
+      };
+    };
     libsecret = {
       bundles = [ "security" ];
       requirements.operatingSystems = [
