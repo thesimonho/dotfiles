@@ -14,7 +14,7 @@ On Fedora, the desktop bundle installs ArtCraft Launcher and Ghostty through DNF
 
 Fedora KDE uses Discover with PackageKit and Flatpak support in place of Shelly. It installs `flatpak-kcm` directly and declares individual RPMs for the KDE system tools because Fedora installations may ship different defaults. The KDE graphics selection installs only Gwenview and Kamera on Arch and Fedora, without the graphics metapackage.
 
-On Arch and Fedora KDE, the `desktop` bundle installs the KRDC client and KRDP server. On Arch it also installs FreeRDP so KRDC supports RDP even if the server is excluded. The catalog neither enables the server nor opens firewall ports. Enable it on the target machine in Plasma System Settings under **Security & Privacy → Remote Desktop**.
+On Arch and Fedora KDE, the `desktop` bundle installs the KRDC client and KRDP server. On Arch it also installs FreeRDP so KRDC supports RDP even if the server is excluded. The catalog neither enables the server nor opens firewall ports. Enable it on the target machine in Plasma System Settings under **Security & Privacy → Remote Desktop**. For a machine running NetworkManager and firewalld, see [the opt-in local RDP setup script](../../scripts/README.md).
 
 On Fedora, opt in to `android-tools` for ADB and Fastboot. Fedora 45 supplies Android USB access rules through `systemd-udev`. The separate `android-udev` catalog entry is Arch-only.
 

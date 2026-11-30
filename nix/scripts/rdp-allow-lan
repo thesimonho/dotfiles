@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: bash nix/scripts/rdp-allow-lan <connection-profile> <IPv4-subnet>
+
+Run on the Linux machine that should accept RDP. Use the name of its saved
+NetworkManager profile for the local network (see nmcli connection show).
+Moves that profile to firewalld's home zone and allows TCP 3389 from the
+specified subnet. Requires NetworkManager, running firewalld, and sudo.
+EOF
+}
+
+die() {
+  printf 'rdp-allow-lan: %s\n' "$*" >&2
+  exit 1
+}
+
+if [[ $# -eq 1 && ( "$1" == --help || "$1" == -h ) ]]; then
+  usage
+  exit 0
+fi
+if [[ $# -ne 2 || -z "$1" ]]; then
+  usage >&2
+  exit 2
+fi
+
+subnet=$2
+[[ "$subnet" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}/([1-9]|[12][0-9]|3[0-2])$ ]] ||
+  die "specify a local IPv4 subnet in CIDR notation, such as 192.168.1.0/24"
+
+for tool in nmcli firewall-cmd sudo; do
+  command -v "$tool" >/dev/null || die "$tool is required"
+done
+
+profile_uuid=$(nmcli -g connection.uuid connection show id "$1") ||
+  die "no NetworkManager profile named '$1'"
+[[ "$profile_uuid" =~ ^[[:xdigit:]-]{36}$ ]] ||
+  die "the NetworkManager profile name must identify exactly one connection"
+
+default_zone=$(firewall-cmd --get-default-zone)
+[[ "$default_zone" != home ]] ||
+  die "home is the default firewall zone, so this rule would not be network-specific"
+
+# A zone rule applies to every connection that uses the zone.
+profile_uuids=$(nmcli -g UUID connection show)
+while IFS= read -r uuid; do
+  [[ -n "$uuid" && "$uuid" != "$profile_uuid" ]] || continue
+  zone=$(nmcli -g connection.zone connection show uuid "$uuid")
+  [[ "$zone" != home ]] ||
+    die "another NetworkManager profile already uses the home zone ($uuid)"
+done <<<"$profile_uuids"
+
+rule="rule family=\"ipv4\" source address=\"$subnet\" port port=\"3389\" protocol=\"tcp\" accept"
+sudo firewall-cmd --permanent --zone=home --add-rich-rule="$rule"
+sudo firewall-cmd --zone=home --add-rich-rule="$rule"
+sudo nmcli connection modify uuid "$profile_uuid" connection.zone home
+
+printf 'RDP allowed from %s when connected using %s.\n' "$subnet" "$1"
+echo 'Check firewall-cmd --get-active-zones and reconnect the profile if needed.'
