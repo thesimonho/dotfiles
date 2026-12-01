@@ -456,6 +456,24 @@
         "dev"
       ];
     };
+    unifi-endpoint = {
+      requirements = {
+        systems = [ "x86_64-linux" ];
+        operatingSystems = [
+          "arch"
+          "fedora"
+        ];
+        hasDesktop = true;
+      };
+      contributions.nativePackages = {
+        arch.aur = [ "unifi-endpoint" ];
+        fedora.dnf = {
+          packages = [ "unifi-endpoint" ];
+          rpmUrls.unifi-endpoint = "https://fw-update.ui.com/api/v2/firmware-latest/data?filter=eq~~channel~~release&filter=eq~~platform~~linux&filter=eq~~product~~unifi-endpoint-desktop-app-rpm";
+        };
+      };
+      bundles = [ "security" ];
+    };
     unity = {
       requirements.operatingSystems = [
         "arch"

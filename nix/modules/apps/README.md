@@ -12,6 +12,8 @@ On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-
 
 On Fedora, the desktop bundle installs ArtCraft Launcher and Ghostty through DNF. ArtCraft uses the [official signed RPM repository](https://getartcraft.com/rpm/artcraft.repo), so normal DNF upgrades update the launcher without a catalog pin. Ghostty uses the [signed Ghostty COPR](https://ghostty.org/docs/install/binary#fedora).
 
+UniFi Endpoint is opt-in on x86-64 Arch and Fedora desktops and selected on the Fedora laptop. Arch uses the AUR. Fedora uses DNF with the official current-release RPM URL, so there is no filename or version pin to maintain. The RPM does not register a repository. To update it explicitly on the laptop, run `native-packages upgrade-rpm --host laptop --package unifi-endpoint`.
+
 Fedora KDE uses Discover with PackageKit and Flatpak support in place of Shelly. It installs `flatpak-kcm` directly and declares individual RPMs for the KDE system tools because Fedora installations may ship different defaults. The KDE graphics selection installs only Gwenview and Kamera on Arch and Fedora, without the graphics metapackage.
 
 On Arch and Fedora KDE, the `desktop` bundle installs the KRDC client and KRDP server. On Arch it also installs FreeRDP so KRDC supports RDP even if the server is excluded. The catalog neither enables the server nor opens firewall ports. Enable it on the target machine in Plasma System Settings under **Security & Privacy → Remote Desktop**. For a machine running NetworkManager and firewalld, see [the opt-in local RDP setup script](../../scripts/README.md).

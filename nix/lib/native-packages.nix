@@ -61,6 +61,11 @@ rec {
           packages = (names "Exact RPM package names installed with DNF.") // {
             type = types.listOf (types.strMatching "[a-zA-Z0-9_+][a-zA-Z0-9._+\\-]*");
           };
+          rpmUrls = mkOption {
+            default = { };
+            type = types.attrsOf https;
+            description = "Direct RPM download URLs, keyed by declared DNF package name.";
+          };
           repositories = mkOption {
             default = { };
             description = "Package repositories; signatures stay required.";

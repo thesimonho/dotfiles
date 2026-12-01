@@ -12,13 +12,17 @@ let
   );
   selected = map (mappings: mappings.${cfg.platform}) (lib.attrValues cfg.catalog);
   collect = field: lib.sort builtins.lessThan (lib.unique (lib.concatMap field selected));
-  repositories = lib.zipAttrsWith (
-    name: values:
-    if lib.all (value: value == builtins.head values) values then
-      builtins.head values
-    else
-      throw "Conflicting native repository declarations for '${name}'."
-  ) (map (mapping: mapping.dnf.repositories) selected);
+  collectMapping =
+    label: field:
+    lib.zipAttrsWith (
+      name: values:
+      if lib.all (value: value == builtins.head values) values then
+        builtins.head values
+      else
+        throw "Conflicting native ${label} declarations for '${name}'."
+    ) (map field selected);
+  repositories = collectMapping "repository" (mapping: mapping.dnf.repositories);
+  rpmUrls = collectMapping "RPM URL" (mapping: mapping.dnf.rpmUrls);
   packages = lib.mapAttrs (_: collect) (nativeLib.packageFields cfg.platform);
   aurBuilds = lib.zipAttrsWith (
     name: values:
@@ -32,13 +36,14 @@ let
       throw "Native package mappings missing for host '${config.my.hostName}' (platform ${cfg.platform}): ${lib.concatStringsSep ", " missing}. Add a platform mapping or explicitly disable the application on this host."
     else
       {
-        version = 5;
+        version = 6;
         host = config.my.hostName;
         os = config.my.os;
         platform = cfg.platform;
         system = pkgs.stdenv.hostPlatform.system;
         inherit packages;
         repositories = if cfg.platform == "fedora" then repositories else { };
+        rpmUrls = if cfg.platform == "fedora" then rpmUrls else { };
         aurBuilds = if cfg.platform == "arch" then aurBuilds else { };
       };
   reconciler = pkgs.writeScriptBin "native-packages" (

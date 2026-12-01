@@ -112,6 +112,8 @@ class Backend:
             "darwin": ["brew"],
             "fedora": ["rpm", "dnf", "sudo"],
         }[self.platform]
+        if self.rpm_urls:
+            required.append("curl")
         missing = [tool for tool in required if not shutil.which(tool)]
         if "aur" in desired.values():
             helpers = [helper] if helper else ["paru", "yay"]
@@ -183,6 +185,32 @@ class Backend:
                 ]
             )
         return [*args, "install", "--", name]
+
+    def install_rpm(self, name, *, upgrade=False):
+        with tempfile.TemporaryDirectory(prefix="native-rpm-") as directory:
+            path = str(Path(directory) / f"{name}.rpm")
+            command(
+                [
+                    "curl",
+                    "--disable",
+                    "--fail",
+                    "--silent",
+                    "--show-error",
+                    "--location",
+                    "--proto",
+                    "=https",
+                    "--proto-redir",
+                    "=https",
+                    "--output",
+                    path,
+                    "--",
+                    self.rpm_urls[name],
+                ]
+            )
+            package = command(["rpm", "-qp", "--qf", "%{NAME}", "--", path], capture=True)
+            if package.stdout != name:
+                fail(f"Downloaded RPM does not match declared package {name}.")
+            command(["sudo", "dnf", "upgrade" if upgrade else "install", "--", path])
 
     def protection_plan(self, desired, installed):
         if self.platform != "arch":
@@ -376,7 +404,7 @@ def package_map(value, native_platform):
 
 def load_manifest(path, host):
     manifest = read_json(path)
-    if not isinstance(manifest, dict) or manifest.get("version") not in (1, 2, 4, 5):
+    if not isinstance(manifest, dict) or manifest.get("version") not in (1, 2, 4, 5, 6):
         fail(
             "Unsupported manifest version; switch Home Manager to generate the current manifest."
         )
@@ -419,6 +447,16 @@ def load_manifest(path, host):
     desired = package_map(manifest.get("packages"), native_platform)
     if any(desired.get(name) != "dnf" for name in backend.bootstrap_repositories):
         fail("Bootstrap repositories must name declared DNF packages.")
+    backend.rpm_urls = manifest.get("rpmUrls", {})
+    if not isinstance(backend.rpm_urls, dict) or any(
+        desired.get(name) != "dnf"
+        or name in backend.bootstrap_repositories
+        or not isinstance(url, str)
+        or not url.startswith("https://")
+        or any(char.isspace() for char in url)
+        for name, url in backend.rpm_urls.items()
+    ):
+        fail("Direct RPM URLs must use HTTPS and name declared DNF packages.")
     backend.aur_builds = manifest.get("aurBuilds", {})
     if not isinstance(backend.aur_builds, dict) or any(
         desired.get(name) != "aur"
@@ -563,7 +601,10 @@ def apply(desired, receipt, plan, path, helper, yes, backend):
         )
         save(path, receipt)
         try:
-            command(args)
+            if name in backend.rpm_urls:
+                backend.install_rpm(name)
+            else:
+                command(args)
         finally:
             # Failed helpers may still commit targets. Failed queries leave the
             # journal intact for recovery. Helpers/makepkg never run as root.
@@ -613,7 +654,7 @@ def apply(desired, receipt, plan, path, helper, yes, backend):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "plan", "apply"))
+    parser.add_argument("action", choices=("check", "plan", "apply", "upgrade-rpm"))
     parser.add_argument("--host", required=True, help="Stable homeConfigurations key")
     parser.add_argument(
         "--manifest",
@@ -636,6 +677,7 @@ def main():
         metavar="PACKAGE",
         help="Take ownership of a declared pre-existing package",
     )
+    parser.add_argument("--package", help="Declared direct RPM to update with upgrade-rpm")
     parser.add_argument("--aur-helper", choices=("paru", "yay"))
     parser.add_argument(
         "--yes",
@@ -646,6 +688,11 @@ def main():
     if os.geteuid() == 0:
         fail("Run as your normal user; privileged package operations use sudo.")
     identity, desired, backend = load_manifest(args.manifest, args.host)
+    if args.action == "upgrade-rpm":
+        if args.package not in backend.rpm_urls:
+            fail("upgrade-rpm requires --package naming a declared direct RPM.")
+    elif args.package is not None:
+        fail("--package is only supported with upgrade-rpm.")
     if args.action == "check":
         backend.check_prerequisites(desired, args.aur_helper)
         return
@@ -655,6 +702,11 @@ def main():
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             fail("Another native package command is running.")
+        if args.action == "upgrade-rpm":
+            if not present(backend.installed(), args.package, "dnf"):
+                fail("RPM is not installed; use apply for the first installation.")
+            backend.install_rpm(args.package, upgrade=True)
+            return
         path = args.state_dir / "receipt.json"
         receipt = load_receipt(path, identity, backend)
         builds = receipt.setdefault("builds", {})
