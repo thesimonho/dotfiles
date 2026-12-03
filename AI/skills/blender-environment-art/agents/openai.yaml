@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender Environment Art"
+  short_description: "Build and visually verify Blender environment models"
+  default_prompt: "Use $blender-environment-art to build a Blender model from my brief and any references, then verify its proportions, construction, and materials in renders."
