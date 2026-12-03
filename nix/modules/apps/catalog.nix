@@ -472,6 +472,12 @@
           rpmUrls.unifi-endpoint = "https://fw-update.ui.com/api/v2/firmware-latest/data?filter=eq~~channel~~release&filter=eq~~platform~~linux&filter=eq~~product~~unifi-endpoint-desktop-app-rpm";
         };
       };
+      # The app's own autostart runs the GUI directly, bypassing the Arch launcher.
+      # Both native packages ship this socket. Leave the unit itself package-owned.
+      contributions.xdgConfigFiles."systemd/user/sockets.target.d/unifi-endpoint.conf".text = ''
+        [Unit]
+        Wants=UniFi-Endpoint-Daemon.socket
+      '';
       bundles = [ "security" ];
     };
     unity = {
