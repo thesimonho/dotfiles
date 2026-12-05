@@ -8,7 +8,7 @@ agent:
 
 `catalog.nix` declares selectable applications and supporting integrations. `default.nix` resolves host selection and adapts Flatpak declarations. Keep application-specific behavior out of that shared adapter.
 
-On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-package reconciler. Update it through the normal AUR workflow; use the launcher to install and update individual Craft apps with their native packages. The AUR recipe currently omits `craft-ai-mcp`; no local override is applied. AppImages are detected before native packages, so remove old copies when changing installation format.
+On Arch, the desktop bundle installs `artcraft-launcher-bin` through the native-package reconciler. Update it through the normal AUR workflow; use the launcher to install and update individual Craft apps with their native packages. Version `0.20.7-2` and later includes `craft-ai-mcp`; no local override is applied. AppImages are detected before native packages, so remove old copies when changing installation format.
 
 On Fedora, the desktop bundle installs ArtCraft Launcher and Ghostty through DNF. ArtCraft uses the [official signed RPM repository](https://getartcraft.com/rpm/artcraft.repo), so normal DNF upgrades update the launcher without a catalog pin. Ghostty uses the [signed Ghostty COPR](https://ghostty.org/docs/install/binary#fedora).
 
