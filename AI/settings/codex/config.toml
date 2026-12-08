@@ -71,6 +71,10 @@ endpoint = "http://localhost:4327"
 [mcp_servers.1password]
 command = "1password-mcp"
 
+[mcp_servers.ArtCraft]
+command = "/usr/bin/craft-ai-mcp"
+args = ["--stdio"]
+
 [plugins."codex-security@openai-curated"]
 enabled = true
 

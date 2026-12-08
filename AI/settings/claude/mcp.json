@@ -1,3 +1,8 @@
 {
-  "mcpServers": {}
+  "mcpServers": {
+    "ArtCraft": {
+      "args": ["--stdio"],
+      "command": "/usr/bin/craft-ai-mcp"
+    }
+  }
 }
