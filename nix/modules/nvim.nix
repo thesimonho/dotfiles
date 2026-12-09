@@ -31,6 +31,9 @@ in
       src = "${pkgs.neovim}/share/applications/nvim.desktop";
       substitutions = [
         "--replace-fail"
+        "Name=Neovim wrapper"
+        "Name=Neovim"
+        "--replace-fail"
         "Exec=nvim %F"
         "Exec=${plainNvim} %F"
         "--replace-fail"
