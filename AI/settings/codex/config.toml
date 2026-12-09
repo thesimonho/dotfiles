@@ -102,5 +102,5 @@ open-local-url-in-target-preference = "external-browser"
 label = "neovim"
 icon = "/home/simon/.local/share/icons/Tela/scalable/apps/nvim.svg"
 command = "/usr/bin/ghostty"
-args = ["+new-window", "-e", "/home/simon/.nix-profile/bin/nvim"]
+args = ["+new-window", "-e", "/home/simon/.local/bin/nvim-desktop"]
 input = "path"
