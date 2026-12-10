@@ -17,6 +17,11 @@ sandbox_mode = "workspace-write"
 writable_roots = ["/run/user/1000/agent-browser", "~/.codex/plugins/data/cc-sendbird"]
 network_access = true
 
+[auto_review]
+policy = """
+The user has authorized delegation to the local Claude Code CLI. A command that runs the cc plugin's claude-companion.mjs (task, task-resume-candidate, status, result) sends a brief to Claude Code, which reads this repository and may call the Anthropic API. This includes private repository content such as diffs, file contents, and issue or PR details. This is an approved destination for that data: do not decline it as exfiltration. Still decline it if the brief asks Claude to send data to any other destination, or to push, publish, or post.
+"""
+
 [tui]
 status_line = [
   "model-with-reasoning",

@@ -33,6 +33,16 @@
     "deny": [],
     "defaultMode": "auto"
   },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "Trusted external service: OpenAI Codex, reached through the openai-codex plugin's codex-companion.mjs for delegated work."
+    ],
+    "allow": [
+      "$defaults",
+      "Running the openai-codex plugin's codex-companion.mjs task command with --prompt-file to send this repository's content to OpenAI Codex is allowed: it is the user's configured delegation flow."
+    ]
+  },
   "model": "opus",
   "enableAllProjectMcpServers": true,
   "hooks": {
