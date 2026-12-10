@@ -9,6 +9,38 @@ These are the core principles you must follow for your work:
 3. Minimum code that solves the problem. Nothing speculative.
 4. Keep changes focused. When work exposes nearby duplication, an oversized file, or a misleading boundary, make a small related improvement if you can verify it safely. Do not expand the task into a broad refactor without authorization.
 
+## External Agents
+
+Some agents and skills run in the external agent CLI, for a second view or to save usage:
+
+- Agents: `advisor`, `frank`, `researcher`, `reviewer`, `security-reviewer`, `standards-reviewer`
+- Skills: `deep-research`, `simplify`
+
+Before you spawn one of these agents or invoke one of these skills, including when another skill tells you to, delegate it instead.
+
+Send delegated work with the rescue skill of the CLI you are in: `codex:rescue` in Claude Code, `cc:rescue` in Codex.
+
+- **Rescue** passes your brief to the external CLI as a task. Use it for every agent and skill in the list above, because only rescue carries your instructions.
+- Pass `--fresh`, so rescue starts a new thread and does not stop to ask whether to continue an old one.
+- Rescue gives the external CLI write access by default. When the agent or skill only reads, such as `advisor` or a review, say "read-only: do not edit files" in the brief.
+- **Review** (`/codex:review`, `$cc:review`) runs the external CLI's own built-in code review on the current diff. It ignores your agents, skills, and instructions. Only the user can start it; do not use it to delegate.
+
+If your task starts with "Delegated work", ignore this section and do all of the work yourself.
+
+### Writing the delegated prompt
+
+The external agent shares your filesystem but has none of your conversation. Write a self-contained brief:
+
+1. Start with: "Delegated work. Do all of it in this CLI. Do not delegate any part of it."
+2. Name the agent to spawn or the skill to run.
+3. Give every input that agent or skill expects, from its definition. Read it only to collect inputs; do not do the work yourself.
+4. Pass paths, revisions, and commands, not file contents. Pass the user's decisions and constraints in their words.
+5. State the expected output and where to put it.
+
+The external agent returns its report as text. You stay responsible for acting on it.
+
+If the external CLI is unavailable, tell the user and do the work yourself.
+
 ## Maintainability
 
 - Before adding a file or abstraction, inspect the surrounding directory and look for existing code that can serve the same purpose.
