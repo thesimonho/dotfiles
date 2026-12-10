@@ -12,7 +12,9 @@
     "OTEL_LOGS_EXPORTER": "otlp",
     "OTEL_EXPORTER_OTLP_PROTOCOL": "grpc",
     "OTEL_EXPORTER_OTLP_ENDPOINT": "http://localhost:4327",
-    "OTEL_EXPORTER_OTLP_HEADERS": ""
+    "OTEL_EXPORTER_OTLP_HEADERS": "",
+    "CODEX_IMAGE_MODEL": "gpt-6.2-sol",
+    "CODEX_IMAGE_EFFORT": "low"
   },
   "attribution": {
     "commit": "",
@@ -280,13 +282,26 @@
     "typescript-lsp@claude-plugins-official": true,
     "pyright-lsp@claude-plugins-official": true,
     "gopls-lsp@claude-plugins-official": true,
-    "lua-lsp@claude-plugins-official": true
+    "codex@openai-codex": true,
+    "codex-image@codex-image-in-cc": true
   },
   "extraKnownMarketplaces": {
     "artificial-jellybeans": {
       "source": {
         "source": "github",
         "repo": "thesimonho/artificial-jellybeans"
+      }
+    },
+    "openai-codex": {
+      "source": {
+        "source": "github",
+        "repo": "openai/codex-plugin-cc"
+      }
+    },
+    "codex-image-in-cc": {
+      "source": {
+        "source": "github",
+        "repo": "KingGyuSuh/codex-image-in-cc"
       }
     }
   },
@@ -296,24 +311,19 @@
     "autoAllowBashIfSandboxed": true,
     "network": {
       "allowedDomains": [
-        "*.github.com",
-        "*.githubusercontent.com",
-        "*.anthropic.com"
+        "github.com",
+        "githubusercontent.com",
+        "anthropic.com",
+        "*.anthropic.com",
+        "chatgpt.com",
+        "openai.com"
       ],
-      "allowUnixSockets": [
-        "/run/user/1000/agent-browser"
-      ]
+      "allowUnixSockets": ["/run/user/1000/agent-browser"]
     },
     "filesystem": {
-      "allowWrite": [
-        "/tmp"
-      ]
+      "allowWrite": ["/tmp", "~/.codex"]
     },
-    "excludedCommands": [
-      "docker:*",
-      "git:*",
-      "with-secrets:*"
-    ]
+    "excludedCommands": ["docker:*", "git:*", "with-secrets:*"]
   },
   "feedbackDrafts": "notify",
   "effortLevel": "low",

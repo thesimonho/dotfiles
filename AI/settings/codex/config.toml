@@ -1,12 +1,12 @@
 service_tier = "default"
 model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 model_reasoning_summary = "concise"
 model_verbosity = "medium"
 plan_mode_reasoning_effort = "high"
 approval_policy = "on-request"
 approvals_reviewer = "auto_review"
-hide_agent_reasoning = true
+hide_agent_reasoning = false
 show_raw_agent_reasoning = false
 cli_auth_credentials_store = "file"
 project_doc_fallback_filenames = ["CLAUDE.md"]
@@ -41,6 +41,7 @@ remote_plugin = true
 undo = true
 prevent_idle_sleep = true
 daemon_auto_start = false
+hooks = true
 
 [features.context_management]
 experimental_mode = true
@@ -75,10 +76,14 @@ command = "1password-mcp"
 command = "/usr/bin/craft-ai-mcp"
 args = ["--stdio"]
 
-[plugins."codex-security@openai-curated"]
-enabled = true
+[marketplaces.sendbird]
+source_type = "git"
+source = "https://github.com/sendbird/codex-marketplace.git"
 
 [plugins."github@openai-curated"]
+enabled = true
+
+[plugins."cc@sendbird"]
 enabled = true
 
 [desktop]
