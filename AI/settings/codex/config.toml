@@ -14,7 +14,7 @@ web_search = "live"
 sandbox_mode = "workspace-write"
 
 [sandbox_workspace_write]
-writable_roots = ["/run/user/1000/agent-browser"]
+writable_roots = ["/run/user/1000/agent-browser", "~/.codex/plugins/data/cc-sendbird"]
 network_access = true
 
 [tui]

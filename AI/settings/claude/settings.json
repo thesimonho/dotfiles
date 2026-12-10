@@ -332,7 +332,12 @@
     "filesystem": {
       "allowWrite": ["/tmp", "~/.codex"]
     },
-    "excludedCommands": ["docker:*", "git:*", "with-secrets:*"]
+    "excludedCommands": [
+      "docker:*",
+      "git:*",
+      "with-secrets:*",
+      "node *codex-companion.mjs*"
+    ]
   },
   "feedbackDrafts": "notify",
   "effortLevel": "low",
