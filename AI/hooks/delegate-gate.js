@@ -84,7 +84,7 @@ function evaluate(payload, host) {
   }
 
   return block(`\`${name}\` runs in the external agent CLI. Delegate it with ${route} instead.`, [
-    'Write a self-contained brief as described in "External Agents" in your instructions, and pass --fresh.',
+    'Write a self-contained brief as described in "External Agents" in your instructions, write it to a file, and pass --fresh --prompt-file <path>.',
     "If delegation fails or the external CLI is unavailable, tell the user, then retry this call to run it here.",
   ]);
 }

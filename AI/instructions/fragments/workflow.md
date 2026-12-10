@@ -22,6 +22,7 @@ Send delegated work with the rescue skill of the CLI you are in: `codex:rescue` 
 
 - **Rescue** passes your brief to the external CLI as a task. Use it for every agent and skill in the list above, because only rescue carries your instructions.
 - Pass `--fresh`, so rescue starts a new thread and does not stop to ask whether to continue an old one.
+- Write the brief to a file in your temporary directory and pass its absolute path with `--prompt-file`. Do not put the brief inline: the shell can change quotes, backticks, and `$(...)`, and an inline multi-line brief makes the rescue command too complex for its sandbox exception.
 - Rescue gives the external CLI write access by default. When the agent or skill only reads, such as `advisor` or a review, say "read-only: do not edit files" in the brief.
 - **Review** (`/codex:review`, `$cc:review`) runs the external CLI's own built-in code review on the current diff. It ignores your agents, skills, and instructions. Only the user can start it; do not use it to delegate.
 
