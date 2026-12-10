@@ -156,6 +156,15 @@
             "command": "node ~/dotfiles/AI/lib/hooks/runners/claude.js memory-redirect"
           }
         ]
+      },
+      {
+        "matcher": "Agent|Task|Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ~/dotfiles/AI/lib/hooks/runners/claude.js delegate-gate"
+          }
+        ]
       }
     ],
     "PostToolUse": [

@@ -120,6 +120,24 @@
           }
         ],
         "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "node ~/dotfiles/AI/lib/hooks/runners/codex.js delegate-gate",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "node ~/dotfiles/AI/lib/hooks/runners/codex.js delegate-gate",
+            "type": "command"
+          }
+        ],
+        "matcher": "collaborationspawn_agent"
       }
     ],
     "SessionStart": [

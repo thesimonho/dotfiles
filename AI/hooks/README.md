@@ -6,7 +6,7 @@ A rule states itself in exactly one place. When a hook enforces the whole rule, 
 
 ## How a hook works
 
-A hook policy exports `evaluate(payload)` and returns one of three agent-neutral results:
+A hook policy exports `evaluate(payload, host)` and returns one of three agent-neutral results:
 
 - **Block** — `block(reason, details)` stops a pending tool use. The host runner writes the native blocking response.
 - **Nudge** — `addContext(text)` writes model-visible additional context without blocking.
@@ -14,7 +14,7 @@ A hook policy exports `evaluate(payload)` and returns one of three agent-neutral
 
 Shared helpers live in `../lib/hooks/`: `policy-result.js` defines policy results, `host-response.js` encodes them for each CLI, `run-policy.js` loads policies, `session-state.js` stores per-session scratch state keyed by `session_id` (overridable via `AGENT_HOOK_STATE_DIR`), and `nudge-throttle.js` builds on that state to stop a nudge repeating within a time window (an hour by default). Host configuration invokes a runner with the policy name, for example `node ~/dotfiles/AI/lib/hooks/runners/codex.js block-force-push`.
 
-The native config owns discovery, event registration, matchers, trust, timeouts, and command invocation. The shared layer owns only policy evaluation, shared state, and response encoding. Add host-specific behavior to the runner/response boundary instead of teaching policy modules about a CLI.
+The native config owns discovery, event registration, matchers, trust, timeouts, and command invocation. The shared layer owns only policy evaluation, shared state, and response encoding. Add host-specific behavior to the runner/response boundary instead of teaching policy modules about a CLI. Most policies ignore `host`. The exception is a policy whose rule is about the hosts themselves: `delegate-gate` routes work to the other CLI, so it names that CLI's route and detects a run that the other CLI started.
 
 ## The hooks
 
@@ -35,6 +35,7 @@ The native config owns discovery, event registration, matchers, trust, timeouts,
 | `simplify-nudge`            | PreToolUse  | block  | current review decision before opening a PR; reasoned skips allowed    |
 | `lsp-nudge`                 | PreToolUse  | nudge  | prefer LSP over text search for symbols (tools.md, hourly)             |
 | `justfile-nudge`            | PreToolUse  | nudge  | check the justfile before custom build/test (hourly)                   |
+| `delegate-gate`             | PreToolUse  | block  | delegate listed agents/skills to the external CLI (agent/skill call block; Codex skill-read nudge; retry passes) |
 | `surface-file-header`       | PostToolUse | nudge  | re-surface a file's own `agent.instruction`                            |
 | `coupling-surface`          | PostToolUse | nudge  | reminder for a doc's `agent.on-change` area, per coupling (hourly)     |
 | `verify-track`              | PostToolUse | state  | record code edits + verify runs for verify-gate                        |

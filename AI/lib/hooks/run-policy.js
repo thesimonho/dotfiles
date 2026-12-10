@@ -20,7 +20,7 @@ async function runPolicy(host, policyName) {
   const payload = normalizePayload(host, nativePayload);
   const policyPath = path.join(POLICIES_DIRECTORY, `${policyName}.js`);
   const policy = require(policyPath);
-  const result = await policy.evaluate(payload);
+  const result = await policy.evaluate(payload, host);
   const hookEventName = payload.hook_event_name ?? "PreToolUse";
   writeHostResponse(host, hookEventName, result);
 }
