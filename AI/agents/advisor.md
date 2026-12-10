@@ -15,8 +15,8 @@ claude:
   agent: true
   color: purple
 codex:
-  model: gpt-6-astra
-  model_reasoning_effort: low
+  model: gpt-6.2-astra
+  model_reasoning_effort: medium
   sandbox_mode: read-only
   nickname_candidates:
     - The Oracle
