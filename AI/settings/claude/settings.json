@@ -317,10 +317,10 @@
   },
   "feedbackDrafts": "notify",
   "effortLevel": "low",
+  "autoCompactWindow": 250000,
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "medium",
-      "autoCompactWindow": 250000
+      "effortLevel": "medium"
     }
   },
   "advisorModel": "opus",
