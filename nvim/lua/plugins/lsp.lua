@@ -5,7 +5,6 @@ return {
     "mason-org/mason.nvim",
     opts = {
       ensure_installed = {
-        "just-lsp",
         "postgres-language-server", -- supabase
         "graphql-language-service-cli",
         "vim-language-server",
