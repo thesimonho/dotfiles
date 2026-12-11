@@ -9,6 +9,7 @@ const ROOT_MARKDOWN_ALLOWLIST = new Set([
   "CODE_OF_CONDUCT.md",
   "SECURITY.md",
   "CHANGELOG.md",
+  "handoff.md",
   "PRODUCT.md",
   "DESIGN.md",
   "VISION.md",
