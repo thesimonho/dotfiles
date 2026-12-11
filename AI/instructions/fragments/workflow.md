@@ -26,6 +26,8 @@ Send delegated work with the rescue skill of the CLI you are in: `codex:rescue` 
 - Rescue gives the external CLI write access by default. When the agent or skill only reads, such as `advisor` or a review, say "read-only: do not edit files" in the brief.
 - **Review** (`/codex:review`, `$cc:review`) runs the external CLI's own built-in code review on the current diff. It ignores your agents, skills, and instructions. Only the user can start it; do not use it to delegate.
 
+If the external CLI is unavailable (subscription error, timeout, etc.), tell the user and do the work yourself locally.
+
 If your task starts with "Delegated work", ignore this section and do all of the work yourself.
 
 ### Writing the delegated prompt
@@ -39,8 +41,6 @@ The external agent shares your filesystem but has none of your conversation. Wri
 5. State the expected output and where to put it.
 
 The external agent returns its report as text. You stay responsible for acting on it.
-
-If the external CLI is unavailable, tell the user and do the work yourself.
 
 ## Maintainability
 
