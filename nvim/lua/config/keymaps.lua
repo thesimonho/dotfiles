@@ -79,6 +79,21 @@ wk.add({ "<leader>z", group = "tools", icon = "" })
 vim.keymap.set("n", "<leader>zl", "<cmd>Lazy<cr>", { desc = "Lazy" })
 vim.keymap.set("n", "<leader>zm", "<cmd>Mason<cr>", { desc = "Mason" })
 vim.keymap.set("n", "<leader>zh", "<cmd>LazyHealth<cr>", { desc = "Health" })
-vim.keymap.set("n", "<leader>zL", "<cmd>LspInfo<cr>", { desc = "LspInfo" })
-vim.keymap.set("n", "<leader>zr", "<cmd>LspRestart<cr>", { desc = "Restart LSP" })
+vim.keymap.set("n", "<leader>zL", "<cmd>checkhealth vim.lsp<cr>", { desc = "LSP Info" })
+vim.keymap.set("n", "<leader>zr", function()
+  if vim.fn.exists(":lsp") ~= 2 then
+    vim.cmd("LspRestart")
+    return
+  end
+
+  -- Keep restarting all active servers, including those in other buffers.
+  local active_servers = {}
+  for _, client in ipairs(vim.lsp.get_clients()) do
+    active_servers[client.name] = true
+  end
+  local names = vim.tbl_keys(active_servers)
+  if #names > 0 then
+    vim.cmd.lsp({ "restart", unpack(names) })
+  end
+end, { desc = "Restart LSP" })
 vim.keymap.set("n", "<leader>zc", "<cmd>CccPick<cr>", { desc = "Color Picker" })

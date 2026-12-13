@@ -207,7 +207,7 @@ return {
             return vim.bo.filetype ~= "lspinfo" and utils.get_split_count() == 1
           end,
           on_click = function()
-            vim.cmd("LspInfo")
+            vim.cmd("checkhealth vim.lsp")
           end,
           icon = "󰌘",
           color = function()
