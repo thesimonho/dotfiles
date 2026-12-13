@@ -60,7 +60,13 @@ require("lazy").setup({
     notify = true,
   },
   dev = {
-    path = "~/Projects",
+    path = function(plugin)
+      local path = "~/Projects/" .. plugin.name
+      if plugin.name == "kanagawa-paper" then
+        return path .. "/dist/neovim"
+      end
+      return path
+    end,
     fallback = true, -- Fallback to git when local plugin doesn't exist
   },
   performance = {

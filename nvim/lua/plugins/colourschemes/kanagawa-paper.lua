@@ -9,9 +9,9 @@ local opts = {
 return {
   {
     "thesimonho/kanagawa-paper",
+    branch = "neovim",
     lazy = false,
     dev = true,
-    dir = "~/Projects/kanagawa-paper/dist/neovim",
     priority = 1000,
     keys = {
       {
