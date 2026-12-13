@@ -1,3 +1,7 @@
+[task_config]
+includes = ["nix/mise-tasks"]
+dir = "{{ config_root }}/nix"
+
 [tasks.show]
 description = "Show flake outputs"
 run = "nix --extra-experimental-features 'nix-command flakes' flake show ."
@@ -24,7 +28,7 @@ run = "bash ./scripts/onepassword-check.sh"
 description = "Build a host activation package without activating"
 usage = '''
 arg "<host>"
-complete "host" run="printf '%s\n' hosts/*.nix | sed 's|hosts/||; s|.nix$||'"
+complete "host" run="cd \"{{ config_root }}/nix\" && printf '%s\n' hosts/*.nix | sed 's|hosts/||; s|.nix$||'"
 '''
 run = 'nh home build -c "$usage_host" .'
 

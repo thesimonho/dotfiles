@@ -9,14 +9,14 @@ agent:
       "nix/scripts/native-packages.py",
       "nix/scripts/bundle-report*",
       "nix/bootstrap.sh",
-      "nix/mise.toml",
+      "mise.toml",
       "nix/mise-tasks/**",
     ]
 ---
 
 # nix config
 
-Cross-platform Home Manager flake.
+Cross-platform Home Manager flake. Run `mise tasks` from the repository root or from `nix/` to list the host tasks.
 
 ## Layout
 
@@ -25,7 +25,7 @@ nix/
   flake.nix                # sharedModules + per-host wiring + cudaCapabilities map
   bootstrap.sh             # 1-click install: prereqs → clone → HM switch → post-setup
   post-setup.sh            # root-owned config and APT fallback
-  mise.toml                # switch/build/clean; switch --dry-run covers Home Manager and native packages
+  mise-tasks/              # host task scripts registered by the root mise.toml
   scripts/native-packages.py # Native package reconciliation and ownership receipt
   lib/
     catalog.nix            # typed catalog selection, applicability, and realization
@@ -72,7 +72,7 @@ The report groups app and AI catalog entries by enabled bundle and lists explici
 
 Native packages are matched by exact package name. Flatpaks are checked separately in the user and default system installations. The current Home Manager profile is checked for references to exact Nix outputs, and store presence alone is not treated as an active installation. The report does not match equivalent apps across package managers or expand transitive dependencies.
 
-Add `--catalog-only` to inspect the target without checking local inventory. From `nix/`, `mise run bundle-report laptop` is shorthand for the same report. For a preview of changes to the machine, use `mise run switch laptop --dry-run`.
+Add `--catalog-only` to inspect the target without checking local inventory. `mise run bundle-report laptop` is shorthand for the same report. For a preview of changes to the machine, use `mise run switch laptop --dry-run`.
 
 ## Authentication
 
@@ -82,7 +82,7 @@ After installation:
 
 1. Sign in to 1Password and enable its own **start at login** setting.
 2. Enable the **SSH agent** and **CLI integration** under Developer settings, and desktop integration in the browser extension. Configure system authentication if desired.
-3. On Arch, run `mise run onepassword-check` from `nix/`. It checks native CLI/MCP integration and attempts authentication without printing vault contents. See `scripts/README.md` for package-upgrade troubleshooting.
+3. On Arch, run `mise run onepassword-check`. It checks native CLI/MCP integration and attempts authentication without printing vault contents. See `scripts/README.md` for package-upgrade troubleshooting.
 
 SSH approvals and CLI approvals are separate. CLI authorization is terminal-session scoped; new sessions and MCP server restarts can prompt again. Vault locking can interrupt both. Already-running processes retain injected credentials until they exit. See the [CLI authorization model](https://www.1password.dev/cli/app-integration-security) and [SSH agent settings](https://www.1password.dev/ssh/agent/security).
 

@@ -2,7 +2,7 @@
 #MISE description="Apply a host or preview Home Manager and native changes"
 #USAGE arg "<host>"
 #USAGE flag "--dry-run"
-#USAGE complete "host" run="printf '%s\n' hosts/*.nix | sed 's|hosts/||; s|.nix$||'"
+#USAGE complete "host" run="cd \"$(git rev-parse --show-toplevel)/nix\" && printf '%s\n' hosts/*.nix | sed 's|hosts/||; s|.nix$||'"
 set -euo pipefail
 host="${usage_host:?}"
 dry_run="${usage_dry_run:-false}"
