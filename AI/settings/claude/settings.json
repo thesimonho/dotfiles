@@ -33,16 +33,6 @@
     "deny": [],
     "defaultMode": "auto"
   },
-  "autoMode": {
-    "environment": [
-      "$defaults",
-      "Trusted external service: OpenAI Codex, reached through the openai-codex plugin's codex-companion.mjs for delegated work."
-    ],
-    "allow": [
-      "$defaults",
-      "Running the openai-codex plugin's codex-companion.mjs task command with --prompt-file to send this repository's content to OpenAI Codex is allowed: it is the user's configured delegation flow."
-    ]
-  },
   "model": "opus",
   "enableAllProjectMcpServers": true,
   "hooks": {
@@ -298,9 +288,6 @@
   },
   "enabledPlugins": {
     "dodo@artificial-jellybeans": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "pyright-lsp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
     "codex@openai-codex": true,
     "codex-image@codex-image-in-cc": true
   },
@@ -309,19 +296,36 @@
       "source": {
         "source": "github",
         "repo": "thesimonho/artificial-jellybeans"
-      }
+      },
+      "autoUpdate": true
     },
     "openai-codex": {
       "source": {
         "source": "github",
         "repo": "openai/codex-plugin-cc"
-      }
+      },
+      "autoUpdate": true
     },
     "codex-image-in-cc": {
       "source": {
         "source": "github",
         "repo": "KingGyuSuh/codex-image-in-cc"
-      }
+      },
+      "autoUpdate": true
+    },
+    "unity-agent-plugin": {
+      "source": {
+        "source": "github",
+        "repo": "Unity-Technologies/unity-agent-plugin"
+      },
+      "autoUpdate": true
+    },
+    "blender-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "EL4CTEO/blender-skills"
+      },
+      "autoUpdate": true
     }
   },
   "outputStyle": "Explanatory",
@@ -337,10 +341,18 @@
         "chatgpt.com",
         "openai.com"
       ],
-      "allowUnixSockets": ["/run/user/1000/agent-browser"]
+      "allowUnixSockets": [
+        "/run/user/1000/agent-browser"
+      ]
     },
     "filesystem": {
-      "allowWrite": ["/tmp", "~/.codex"]
+      "allowWrite": [
+        "/tmp",
+        "~/.codex"
+      ]
+    },
+    "credentials": {
+      "preset": "none"
     },
     "excludedCommands": [
       "docker:*",
@@ -351,12 +363,12 @@
   },
   "feedbackDrafts": "notify",
   "effortLevel": "low",
-  "autoCompactWindow": 250000,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
     }
   },
+  "autoCompactWindow": 300000,
   "advisorModel": "opus",
   "promptSuggestionEnabled": false,
   "askUserQuestionTimeout": "60s",
@@ -384,5 +396,15 @@
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "useAutoModeDuringPlan": true,
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Running the openai-codex plugin's codex-companion.mjs task command with --prompt-file to send this repository's content to OpenAI Codex is allowed: it is the user's configured delegation flow."
+    ],
+    "environment": [
+      "$defaults",
+      "Trusted external service: OpenAI Codex, reached through the openai-codex plugin's codex-companion.mjs for delegated work."
+    ]
+  },
   "disableBypassPermissionsMode": false
 }

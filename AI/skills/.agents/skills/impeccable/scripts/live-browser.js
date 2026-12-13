@@ -30,6 +30,14 @@
     window.__IMPECCABLE_LIVE_INIT__ = false; // reset so the real load can init
     return;
   }
+  // The user just exited this helper's session: a reload in the next minute,
+  // before the agent removes the script tag (a carbonize edit reloads the
+  // page), must not bring Live back.
+  const EXITED_KEY = 'impeccable-live-exited';
+  try {
+    const [t, at] = (sessionStorage.getItem(EXITED_KEY) || '').split(' ');
+    if (t === TOKEN && Date.now() - Number(at) < 60_000) return;
+  } catch { /* storage blocked */ }
 
   //
   // Design tokens
@@ -2709,7 +2717,7 @@
       return el('div', { display: 'none' });
     }
     const row = el('div', {
-      display: 'flex', alignItems: 'center', gap: '6px',
+      display: 'flex', alignItems: 'center', gap: touchPrimary() ? '2px' : '6px',
       padding: '1px 2px',
     });
 
@@ -2824,6 +2832,7 @@
       cursor: 'pointer', transition: 'filter 0.12s ease, transform 0.1s ease',
       whiteSpace: 'nowrap',
     });
+    touchTarget(accept);
     accept.textContent = '\u2713 Accept';
     accept.addEventListener('mouseenter', () => accept.style.filter = 'brightness(1.08)');
     accept.addEventListener('mouseleave', () => accept.style.filter = 'none');
@@ -2844,6 +2853,7 @@
       fontFamily: FONT, fontSize: '11px', color: BP.textDim,
       cursor: 'pointer', transition: 'color 0.12s ease, border-color 0.12s ease',
     });
+    touchTarget(discard);
     discard.textContent = '\u2715';
     discard.title = 'Discard all variants';
     discard.addEventListener('mouseenter', () => { discard.style.color = BP.text; discard.style.borderColor = BP.text; });
@@ -2944,6 +2954,12 @@
     return container;
   }
 
+  /** A finger needs 44px; a mouse keeps the compact bar. */
+  function touchTarget(b) {
+    if (touchPrimary()) Object.assign(b.style, { minWidth: '44px', minHeight: '44px' });
+    return b;
+  }
+
   function navBtn(text) {
     const b = el('button', {
       width: '26px', height: '26px', borderRadius: '5px',
@@ -2956,7 +2972,7 @@
     b.textContent = text;
     b.addEventListener('mouseenter', () => { b.style.borderColor = BP.text; });
     b.addEventListener('mouseleave', () => { b.style.borderColor = BP.hairline; });
-    return b;
+    return touchTarget(b);
   }
 
   function actionLabel() {
@@ -4396,6 +4412,11 @@
       );
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
+        // A refusal the server words for the person (no chat session) shows as is.
+        if (errBody.error === 'manual_edit_apply_unavailable' && errBody.message) {
+          showToast(errBody.message, 8000);
+          return;
+        }
         throw new Error(errBody.error || ('HTTP ' + res.status));
       }
       const result = await res.json();
@@ -7843,7 +7864,7 @@
             saveInteractionPrefs();
             updateGlobalBarState();
             showToast('Click anything on the page to restyle it.', 8000);
-          } else if (!hasProjectContext && !liveBarHiddenByHelper) showToast(`No PRODUCT.md found. Variants will be brand-agnostic. Run ${IMPECCABLE_COMMAND} init to generate one.`, 7000);
+          } else if (!hasProjectContext && !liveBarHiddenByHelper && takeContextNotice()) showToast(`No PRODUCT.md yet, so variants follow this page's own styles. ${IMPECCABLE_COMMAND} init can add one later if you like.`, 7000);
           console.log('[impeccable] Live mode connected.');
           syncAgentPollingUi(!!msg.agentPolling);
           startAgentStatusPoll();
@@ -8046,7 +8067,7 @@
   function handleServerLost() {
     const recoveryState = currentSessionId ? state : 'IDLE';
     if (state === 'GENERATING' || state === 'CYCLING' || state === 'SAVING') {
-      showToast('Live server connection lost. Your session is saved; reopen this page or restart `impeccable live-poll` to continue.', 6000);
+      showToast('Live server connection lost. Your session is saved; reopen this page or ask your agent to resume live mode.', 6000);
     }
     hideBar();
     hideHighlight();
@@ -10574,6 +10595,20 @@ void main() {
     return { pickActive: false, insertActive: false, firstRun: true };
   }
 
+  // The missing-PRODUCT.md notice shows once per browser: a reconnect, a
+  // reload or the variants arriving would otherwise bring it back each time.
+  const CONTEXT_NOTICE_KEY = 'impeccable-live-context-notice';
+  let contextNoticeShown = false;
+  function takeContextNotice() {
+    if (contextNoticeShown) return false;
+    contextNoticeShown = true;
+    try {
+      if (localStorage.getItem(CONTEXT_NOTICE_KEY)) return false;
+      localStorage.setItem(CONTEXT_NOTICE_KEY, '1');
+    } catch { /* ignore */ }
+    return true;
+  }
+
   function saveInteractionPrefs() {
     try {
       localStorage.setItem(INTERACTION_PREFS_KEY, JSON.stringify({ pickActive, insertActive }));
@@ -10627,6 +10662,7 @@ void main() {
   let steerLocked = false;
   let steerRequestId = null;
   let steerPendingMessage = '';
+  const steerTimedOutIds = new Set();
   let steerInputWasFocused = false;
   let pageChatDotsEl = null;
   let steerAwaitTimer = null;
@@ -10643,7 +10679,7 @@ void main() {
   const STEER_AWAIT_TIMEOUT_MS = 120000;
   const AGENT_STATUS_POLL_MS = 5000;
   const AGENT_DISCONNECTED_MARK = 'oklch(62% 0 0 / 0.78)';
-  const AGENT_DISCONNECTED_TIP = 'Agent disconnected - run impeccable live-poll to connect';
+  const AGENT_DISCONNECTED_TIP = 'Agent disconnected - ask your agent to resume live mode';
   // The indicator tracks whether a poll is parked, which is what decides if
   // steering can reach the agent right now. That goes quiet two ways, and they
   // need different copy: nobody is polling at all, or the agent took the work
@@ -10755,13 +10791,11 @@ void main() {
     });
   }
 
-  function syncGlobalBarExpandedLabels(expanded = globalBarEl?.matches(':hover')) {
-    const expandInactive = !!(expanded && !pageChatExpanded);
-    applyGlobalBarLabelState(expandInactive, pageChatExpanded);
-
-    if (expandInactive && globalBarEl && globalBarEl.scrollWidth > window.innerWidth - 16) {
-      applyGlobalBarLabelState(false);
-    }
+  // Only active modes show their label. Hover never widens the bar: it sits
+  // centred, so growing labels slid the icons out from under the pointer and a
+  // click meant for Pick landed on Insert. The title tooltip names the rest.
+  function syncGlobalBarExpandedLabels() {
+    applyGlobalBarLabelState(false, pageChatExpanded);
   }
 
   function pageChatCollapsedWidthPx() {
@@ -11167,7 +11201,7 @@ void main() {
     if (!pageChatEl || !pageChatInput) return false;
     pageChatExpanded = true;
     pageChatEl.dataset.expanded = 'true';
-    syncGlobalBarExpandedLabels(false);
+    syncGlobalBarExpandedLabels();
     pageChatEl.style.width = pageChatExpandedWidth();
     pageChatEl.style.cursor = steerLocked ? 'default' : 'text';
     pageChatInput.placeholder = PAGE_CHAT_PLACEHOLDER_EXPANDED;
@@ -11216,10 +11250,9 @@ void main() {
     clearSteerAwaitTimer();
     steerAwaitTimer = setTimeout(() => {
       if (!steerLocked || steerRequestId !== id) return;
-      unlockSteerChat({
-        error: steerTimeoutMessage(),
-        restoreMessage: steerPendingMessage,
-      });
+      // The steer stays queued on the server until the agent replies, so refilling the input would invite a duplicate.
+      steerTimedOutIds.add(id);
+      settleSteer(id, 'timed_out', { message: steerTimeoutMessage() });
     }, STEER_AWAIT_TIMEOUT_MS);
   }
 
@@ -11231,10 +11264,10 @@ void main() {
   function steerTimeoutMessage() {
     const head = 'Steer timed out after 2 minutes. ';
     if (steerQueuedBehindGeneration()) {
-      return head + 'The agent is still busy with the current generation - your message was not lost, but it never got picked up. Send it again once the variants land.';
+      return head + 'The agent is still busy with the current generation. Your message is queued and the agent picks it up once the variants land.';
     }
     if (!agentPollingConnected) {
-      return head + 'No agent is polling right now. Run impeccable live-poll, then send it again.';
+      return head + 'No agent is polling right now. Your message is queued: ask your agent to resume live mode and it picks it up.';
     }
     return head + 'The agent picked it up but never replied with steer_done. Check the agent session for a stalled or failed steer.';
   }
@@ -11270,9 +11303,8 @@ void main() {
   function unlockSteerChat(opts) {
     clearSteerAwaitTimer();
     const restoreMessage = typeof opts?.restoreMessage === 'string' ? opts.restoreMessage : '';
-    const keepExpanded = Boolean(opts?.error && restoreMessage);
+    const keepExpanded = Boolean(restoreMessage);
     steerLocked = false;
-    const completedId = steerRequestId;
     steerRequestId = null;
     if (!pageChatEl) return;
     pageChatEl.dataset.processing = 'false';
@@ -11310,16 +11342,9 @@ void main() {
     }
     steerPendingMessage = keepExpanded ? restoreMessage : '';
     steerInputWasFocused = false;
+    syncGlobalBarExpandedLabels();
     syncPageChatChrome();
     syncPageChatFocusRing();
-    if (opts?.error) showToast(String(opts.error), 5000);
-    else if (opts?.message) showToast(String(opts.message), 4000);
-    if (completedId) {
-      sendSteerCheckpoint(completedId, opts?.error ? 'steer_error' : 'steer_done', {
-        message: opts?.message || opts?.error || '',
-        file: opts?.file || '',
-      });
-    }
     if (keepExpanded && touchPrimary()) preparePageChatInputForTyping();
     else if (keepExpanded) focusPageChatInput('steer-error-restore');
     else syncPageChatFocus('steer-unlock');
@@ -11332,14 +11357,14 @@ void main() {
   function isEmbeddedPreviewBrowser() {
     const ua = navigator.userAgent || '';
     if (/Electron/i.test(ua)) return true;
-    if (/Cursor/i.test(ua)) return true;
+    if (/Cursor|Grok\s*Build/i.test(ua)) return true;
     try {
       return !!(window.cursor || window.__CURSOR__ || window.__GLASS_BROWSER__);
     } catch { return false; }
   }
 
   function steerVoiceUnavailableMessage() {
-    return 'Voice input works in Chrome or Safari. Cursor\'s preview browser cannot reach speech services.';
+    return 'Voice input works in Chrome or Safari. Grok Build\'s preview browser cannot reach speech services.';
   }
 
   function steerVoiceErrorMessage(code) {
@@ -11559,7 +11584,7 @@ void main() {
       pageUrl: location.href,
     }).then((res) => {
       if (!res) {
-        unlockSteerChat({ error: 'Could not reach live server', restoreMessage: text });
+        settleSteer(id, 'error', { message: 'Could not reach live server', restoreMessage: text });
         return;
       }
       if (steerInputWasFocused) sendSteerCheckpoint(id, 'steer_input_focused', { focused: true });
@@ -11567,22 +11592,35 @@ void main() {
     });
   }
 
+  /**
+   * Ends one steer by id. outcome is 'done', 'error', or 'timed_out' (the bar
+   * stopped waiting; the steer stays queued and its real outcome follows).
+   * Only the steer that still holds the bar releases it, so a late reply never
+   * disturbs a newer steer.
+   */
+  function settleSteer(id, outcome, { message = '', file = '', toast = message, restoreMessage = '' } = {}) {
+    sendSteerCheckpoint(id, 'steer_' + outcome, { message, file });
+    if (steerRequestId === id) unlockSteerChat({ restoreMessage });
+    if (toast) showToast(toast, outcome === 'done' ? 4000 : 5000);
+  }
+
   function maybeCompleteSteer(msg) {
+    if (msg.type !== 'steer_done' && msg.type !== 'error') return false;
+    const outcome = msg.type === 'steer_done' ? 'done' : 'error';
+    const message = msg.message || (outcome === 'error' ? 'Steer failed' : '');
+    if (steerTimedOutIds.delete(msg.id)) {
+      const toast = outcome === 'done' ? message || 'Queued steer applied' : 'Queued steer failed' + (msg.message ? ': ' + msg.message : '');
+      settleSteer(msg.id, outcome, { message, file: msg.file, toast });
+      return true;
+    }
     if (!steerRequestId || msg.id !== steerRequestId) return false;
-    if (msg.type === 'steer_done') {
-      unlockSteerChat({ message: msg.message, file: msg.file });
-      if (msg.file && /\.svelte(?:$|\?)/.test(String(msg.file))) {
-        setTimeout(() => {
-          if (!steerLocked) showToast('Steer applied. Reload if the page has not refreshed yet.', 5000);
-        }, 4500);
-      }
-      return true;
+    settleSteer(msg.id, outcome, { message, file: msg.file, restoreMessage: outcome === 'error' ? steerPendingMessage : '' });
+    if (outcome === 'done' && msg.file && /\.svelte(?:$|\?)/.test(String(msg.file))) {
+      setTimeout(() => {
+        if (!steerLocked) showToast('Steer applied. Reload if the page has not refreshed yet.', 5000);
+      }, 4500);
     }
-    if (msg.type === 'error') {
-      unlockSteerChat({ error: msg.message || 'Steer failed', restoreMessage: steerPendingMessage });
-      return true;
-    }
-    return false;
+    return true;
   }
 
   function expandPageChat(opts) {
@@ -11602,7 +11640,7 @@ void main() {
     pageChatEl.dataset.expanded = 'false';
     pageChatEl.style.width = PAGE_CHAT_COLLAPSED_W;
     pageChatEl.style.cursor = 'pointer';
-    syncGlobalBarExpandedLabels(globalBarEl?.matches(':hover'));
+    syncGlobalBarExpandedLabels();
     if (blur) {
       pageChatInput.blur();
       pageChatInput.style.pointerEvents = 'none';
@@ -11809,8 +11847,8 @@ void main() {
   // Impeccable mark - same paths as site/components/Header.astro + favicon.svg.
   function brandMarkSvg(color = C.brand, size = 18) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" aria-hidden="true">
-      <path d="M5 2.5 L13.5 2.5 L5.5 21.5 L5 21.5 Q2.5 21.5 2.5 19 L2.5 5 Q2.5 2.5 5 2.5 Z"/>
-      <path d="M16.5 2.5 L19 2.5 Q21.5 2.5 21.5 5 L21.5 19 Q21.5 21.5 19 21.5 L8.5 21.5 Z"/>
+      <path d="M5.621 2.5H13.357L6.164 21.5H5.621Q2.5 21.5 2.5 18.379V5.621Q2.5 2.5 5.621 2.5Z"/>
+      <path d="M16.343 2.5H18.379Q21.5 2.5 21.5 5.621V18.379Q21.5 21.5 18.379 21.5H9.15Z"/>
     </svg>`;
   }
 
@@ -12048,7 +12086,7 @@ void main() {
     inner.id = PREFIX + '-global-bar-inner';
     globalBarEl.appendChild(inner);
 
-    // Button factory: icon-only at rest, label slides in on hover/active.
+    // Button factory: icon-only at rest, label slides in while active.
     function makeIconBtn({ id, svg, label, ariaLabel, labelFont, onClick }) {
       const b = el('button', {
         position: 'relative',
@@ -12078,10 +12116,8 @@ void main() {
         if (!labelEl || (!force && b.dataset.active === 'true')) return;
         labelEl.style.maxWidth = '0'; labelEl.style.opacity = '0'; labelEl.style.marginLeft = '0'; labelEl.style.transform = 'translateX(-4px)';
       };
-      // Per-button hover only changes color (no layout). The label expand/
-      // collapse is driven by the bar-level mouseenter/mouseleave so moving
-      // the mouse between adjacent buttons doesn't trigger per-button width
-      // thrashing - the whole bar grows once and shrinks once.
+      // Hover only changes color, never layout: the label shows while the
+      // mode is active (see syncGlobalBarExpandedLabels).
       b.addEventListener('mouseenter', () => { if (b.dataset.active !== 'true') b.style.color = P.text; });
       b.addEventListener('mouseleave', () => { if (b.dataset.active !== 'true') b.style.color = P.textDim; });
       b.addEventListener('click', onClick);
@@ -12348,27 +12384,20 @@ void main() {
       color: P.textDim, fontFamily: FONT, fontSize: '0', lineHeight: '0',
       cursor: 'pointer', transition: 'color 0.12s ease, background 0.12s ease',
     });
+    touchTarget(exitBtn);
     exitBtn.id = PREFIX + '-exit';
     exitBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="3" y1="3" x2="11" y2="11"/><line x1="11" y1="3" x2="3" y2="11"/></svg>';
     exitBtn.title = 'Exit live mode';
     exitBtn.addEventListener('mouseenter', () => { exitBtn.style.color = 'oklch(58% 0.15 35)'; exitBtn.style.background = P.exitHover; });
     exitBtn.addEventListener('mouseleave', () => { exitBtn.style.color = P.textDim; exitBtn.style.background = 'transparent'; });
-    exitBtn.addEventListener('click', () => { sendEvent({ type: 'exit' }); teardown(); });
+    // source: 'user' keeps a reconnect (the reload a carbonize edit triggers) from cancelling it.
+    exitBtn.addEventListener('click', () => {
+      try { sessionStorage.setItem(EXITED_KEY, TOKEN + ' ' + Date.now()); } catch { /* storage blocked */ }
+      sendEvent({ type: 'exit', source: 'user' });
+      teardown();
+    });
     inner.appendChild(exitBtn);
 
-    // Bar-level hover: expand mode labels unless Steer is using the space.
-    // Buttons with dataset.active="true" ignore collapse (their label stays).
-    globalBarEl.addEventListener('mouseenter', () => {
-      syncGlobalBarExpandedLabels(true);
-      syncPageChatExpandedWidth();
-      schedulePendingDockPosition();
-      setTimeout(schedulePendingDockPosition, 260);
-    });
-    globalBarEl.addEventListener('mouseleave', () => {
-      syncGlobalBarExpandedLabels(false);
-      schedulePendingDockPosition();
-      setTimeout(schedulePendingDockPosition, 260);
-    });
     globalBarEl.addEventListener('pointerdown', () => {
       try { window.focus(); } catch { /* in-app preview may block */ }
     }, true);
@@ -12433,7 +12462,7 @@ void main() {
     // If the bar is currently under the cursor, keep all labels expanded -
     // otherwise clicking a toggle that deactivates (e.g. closing DESIGN.md)
     // would collapse its label while the user's mouse is still on the bar.
-    syncGlobalBarExpandedLabels(globalBarEl && globalBarEl.matches(':hover'));
+    syncGlobalBarExpandedLabels();
 
     if (detectBadge) {
       detectBadge.style.display = (detectActive && detectCount > 0) ? 'inline' : 'none';
