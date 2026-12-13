@@ -1,7 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "CLAUDE_CODE_DISABLE_FAST_MODE": "1",
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1",
     "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false",
@@ -341,18 +340,10 @@
         "chatgpt.com",
         "openai.com"
       ],
-      "allowUnixSockets": [
-        "/run/user/1000/agent-browser"
-      ]
+      "allowUnixSockets": ["/run/user/1000/agent-browser"]
     },
     "filesystem": {
-      "allowWrite": [
-        "/tmp",
-        "~/.codex"
-      ]
-    },
-    "credentials": {
-      "preset": "none"
+      "allowWrite": ["/tmp", "~/.codex"]
     },
     "excludedCommands": [
       "docker:*",
@@ -370,7 +361,6 @@
   },
   "autoCompactWindow": 300000,
   "advisorModel": "opus",
-  "promptSuggestionEnabled": false,
   "askUserQuestionTimeout": "60s",
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
@@ -387,9 +377,10 @@
   "timeFormat": "auto",
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
+  "verbose": false,
   "preferredNotifChannel": "auto",
   "switchModelsOnFlag": false,
-  "autoContinueAtUsageLimit": false,
+  "autoContinueAtUsageLimit": true,
   "teammateMode": "auto",
   "remoteControlAtStartup": true,
   "inputNeededNotifEnabled": true,

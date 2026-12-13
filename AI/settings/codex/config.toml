@@ -14,7 +14,10 @@ web_search = "live"
 sandbox_mode = "workspace-write"
 
 [sandbox_workspace_write]
-writable_roots = ["/run/user/1000/agent-browser", "~/.codex/plugins/data/cc-sendbird"]
+writable_roots = [
+  "/run/user/1000/agent-browser",
+  "~/.codex/plugins/data/cc-sendbird",
+]
 network_access = true
 
 [auto_review]
@@ -38,18 +41,10 @@ notification_condition = "unfocused"
 
 [features]
 fast_mode = false
-terminal_resize_reflow = true
+code_mode.enabled = true
 memories = true
-goals = true
-multi_agent = true
-remote_plugin = true
-undo = true
 prevent_idle_sleep = true
 daemon_auto_start = false
-hooks = true
-
-[features.context_management]
-experimental_mode = true
 
 [memories]
 extract_model = "gpt-6-luna"
