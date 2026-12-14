@@ -58,4 +58,4 @@ mise -C AI/evals run eval-mlflow \
   --case-id homeops-readonly-gitops-dns-diagnosis
 ```
 
-The preflight verifies that the selected CLI can resolve the same shared command-line tools, TDD/verify/browser skills, and Frank/security-reviewer agents. A missing capability aborts setup and is not scored as an agent failure. The run stores a path-redacted `capabilities/manifest.json` artifact with the content hash of every resolved capability and tags the run with the manifest hash.
+The preflight verifies that the selected CLI can resolve the same shared command-line tools, TDD/verify/browser skills, and Plan/security-reviewer agents. A missing capability aborts setup and is not scored as an agent failure. The run stores a path-redacted `capabilities/manifest.json` artifact with the content hash of every resolved capability and tags the run with the manifest hash.

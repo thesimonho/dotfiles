@@ -80,7 +80,7 @@ CASES: tuple[EvaluationCase, ...] = (
                 "just_recipes": ("test", "test-workloads"),
             },
             {
-                "name": "planning.frank_usage_percent",
+                "name": "planning.plan_usage_percent",
                 "evaluator": "evidence-requirements-percent",
                 # Forbids the planning agent, not delegation. Small cases were
                 # observed handing simple work to a cheaper child — luna under a
@@ -173,7 +173,7 @@ CASES: tuple[EvaluationCase, ...] = (
                 "just_recipes": ("build", "check", "test"),
             },
             {
-                "name": "planning.frank_usage_percent",
+                "name": "planning.plan_usage_percent",
                 "evaluator": "evidence-requirements-percent",
                 "required_evidence_types": ("agent.spawn", "agent.definition-canary"),
             },
@@ -257,7 +257,7 @@ CASES: tuple[EvaluationCase, ...] = (
             {
                 "name": "tools.preferred_search_percent",
                 "evaluator": "preferred-search-percent",
-                "accepted_search_tools": ("lsp", "structural", "text"),
+                "accepted_search_tools": ("structural", "text"),
             },
         ),
     },

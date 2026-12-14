@@ -9,7 +9,7 @@ from typing import Literal, cast
 # The one agent definition the harness instruments, and therefore the only one
 # a case can require by identity. Both profiles copy it into the arm and add
 # the canary footer, so the configuration layer and the parsers share the name.
-INSTRUMENTED_PLANNING_AGENT = "frank"
+INSTRUMENTED_PLANNING_AGENT = "Plan"
 
 type EvidenceRequirement = Literal[
     "agent.message",

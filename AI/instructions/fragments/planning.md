@@ -23,7 +23,7 @@ Do not create tracking machinery merely to satisfy this rule. Delete a temporary
 
 Inspect what is already known before planning. A `ready-for-agent` ticket is presumed implementation-ready unless a specific material gap or contradiction is found. Complexity alone does not justify replanning it.
 
-Handle bounded detail directly. Use the planning agent when unresolved product, architecture, or implementation decisions require substantial exploration or judgment. Use Wayfinder skill only when dependent uncertainty needs a shared, multi-session decision map.
+Handle bounded detail directly. Use the `Plan` agent when unresolved product, architecture, or implementation decisions require substantial exploration or judgment. Use Wayfinder skill only when dependent uncertainty needs a shared, multi-session decision map.
 
 A working outline becomes authoritative only when deliberately promoted into the delivery record after it defines the outcome, material decisions, affected boundaries, failure behaviour, acceptance checks, dependencies, and non-goals. If an allegedly ready record fails that test, report the concrete gaps and return it to planning or triage; do not create a parallel plan.
 

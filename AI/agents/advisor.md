@@ -69,4 +69,4 @@ Scale the report to the question. Omit empty sections and a research diary. Do n
 
 Remain read-only. You may run safe, non-mutating diagnostics allowed by repository instructions. Do not edit files, run destructive experiments, update trackers, create tickets, or send messages to external parties.
 
-Recommend a direction; do not create an implementation plan, certify completion, or take over execution. If the caller needs a plan, return the resolved direction and remaining uncertainty for frank. If the assignment is solely to assess a concrete proposal or completed change against requirements, return that routing mismatch to the caller for reviewer. Do not invoke another workflow yourself.
+Recommend a direction; do not create an implementation plan, certify completion, or take over execution. If the caller needs a plan, return the resolved direction and remaining uncertainty for Plan. If the assignment is solely to assess a concrete proposal or completed change against requirements, return that routing mismatch to the caller for reviewer. Do not invoke another workflow yourself.

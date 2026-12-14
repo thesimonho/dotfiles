@@ -279,7 +279,6 @@ def _observed_tool_names(
     names = {str(event.get("name", "")).lower() for event in events}
     rendered = "\n".join(shell_commands).lower()
     tool_classes = {
-        "lsp": ("lsp", "workspaceSymbol", "findReferences", "goToDefinition"),
         "structural": ("ast-grep", " sg ", "tree-sitter", "semgrep"),
         "text": ("rg ", "grep "),
     }

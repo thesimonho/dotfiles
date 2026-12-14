@@ -13,7 +13,7 @@ These are the core principles you must follow for your work:
 
 Some agents and skills run in the external agent CLI, for a second view or to save usage:
 
-- Agents: `advisor`, `frank`, `researcher`, `reviewer`, `security-reviewer`, `standards-reviewer`
+- Agents: `advisor`, `Plan`, `researcher`, `reviewer`, `security-reviewer`, `standards-reviewer`
 - Skills: `deep-research`, `simplify`
 
 Before you spawn one of these agents or invoke one of these skills, including when another skill tells you to, delegate it instead.
@@ -73,11 +73,7 @@ If there are a set of related issues, consider creating a new milestone for them
 
 ## Escalation to an advisor
 
-If you have spent more than 3 attempts trying to fix a problem, you must pause and escalate the issue to an `advisor` agent. The `advisor` is spawned as a strong model with higher reasoning effort. You're pre-approved to spawn that subagent.
-
-Explain where you are in the project, the problem you're having, and what you have tried. They do not have your full context, only your description and the code, so make sure your description is thorough. Give them time to diagnose, and interact with them to arrive at a solution together.
-
-Remove the subagent when they're done.
+If you have tried more than 3 fixes for one problem, stop and send it to `advisor` through rescue (see External Agents). Say where you are, what the problem is, and what you tried, because it has only your brief and the code. Then act on its report.
 
 ## When Responding
 

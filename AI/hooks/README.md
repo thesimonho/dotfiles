@@ -2,7 +2,7 @@
 
 This directory is a deterministic enforcement layer for agent instructions. It exists because standing instructions (the fragments in `AI/instructions/fragments/`) decay across a long context: they are injected once, weighted low, and lose out to the immediate task tens of thousands of tokens later. Prose alone cannot fix that — so the rules that are _event-shaped_ live here as hooks that fire at the exact moment they are relevant, for free and deterministically.
 
-A rule states itself in exactly one place. When a hook enforces the whole rule, the prose fragment drops the line and the hook's docstring carries it — duplicating it in both only gives the two copies a chance to drift apart. Prose keeps the rules a hook cannot express, and the detail a one-line nudge has no room for (the LSP call surface and the plan-document structure). Claude and Codex keep native wiring in `AI/settings/claude/settings.json` and `AI/settings/codex/hooks.json`, then enter the shared system through their respective runners under `AI/lib/hooks/runners/`. The runners load the same policy modules from this directory in-process, so each rule has one implementation and each CLI retains its documented configuration surface.
+A rule states itself in exactly one place. When a hook enforces the whole rule, the prose fragment drops the line and the hook's docstring carries it — duplicating it in both only gives the two copies a chance to drift apart. Prose keeps the rules a hook cannot express, and the detail a one-line nudge has no room for (such as the plan-document structure). Claude and Codex keep native wiring in `AI/settings/claude/settings.json` and `AI/settings/codex/hooks.json`, then enter the shared system through their respective runners under `AI/lib/hooks/runners/`. The runners load the same policy modules from this directory in-process, so each rule has one implementation and each CLI retains its documented configuration surface.
 
 ## How a hook works
 
@@ -33,7 +33,6 @@ The native config owns discovery, event registration, matchers, trust, timeouts,
 | `memory-redirect`           | PreToolUse  | nudge  | prefer a hook over a memory for enforceable rules                      |
 | `commit-format-nudge`       | PreToolUse  | nudge  | format changed files before committing (avoid churn)                   |
 | `simplify-nudge`            | PreToolUse  | block  | current review decision before opening a PR; reasoned skips allowed    |
-| `lsp-nudge`                 | PreToolUse  | nudge  | prefer LSP over text search for symbols (tools.md, hourly)             |
 | `justfile-nudge`            | PreToolUse  | nudge  | check the justfile before custom build/test (hourly)                   |
 | `delegate-gate`             | PreToolUse  | block  | delegate listed agents/skills to the external CLI (agent/skill call block; Codex skill-read nudge; retry passes) |
 | `surface-file-header`       | PostToolUse | nudge  | re-surface a file's own `agent.instruction`                            |
@@ -44,7 +43,7 @@ The native config owns discovery, event registration, matchers, trust, timeouts,
 | `no-hard-linebreaks`        | PostToolUse | nudge  | flag hard-wrapped markdown                                             |
 | `delete-branch-nudge`       | PostToolUse | nudge  | delete the local branch after a merge                                  |
 
-Native wiring includes only hooks for which a CLI exposes the corresponding event and matcher. Codex runs the shared edit and Bash policies through its `apply_patch` aliases and `Bash` matcher. Both hosts now wire the same policy set: `lsp-nudge` reads the shell command rather than a Grep tool call, which is the only search path Codex has and the one Claude uses in practice.
+Native wiring includes only hooks for which a CLI exposes the corresponding event and matcher. Codex runs the shared edit and Bash policies through its `apply_patch` aliases and `Bash` matcher. Both hosts wire the same policy set.
 
 ## Documentation filenames
 

@@ -17,7 +17,7 @@ You _cannot_ push directly to main, don't even try.
 
 Commit often. Frequent commits = easy bisects.
 
-GPG sign your commits if possible. You might need to leave sandbox to do so.
+Sign your commits.
 
 ## PR/Merge
 

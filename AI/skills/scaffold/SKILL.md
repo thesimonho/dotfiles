@@ -26,7 +26,7 @@ Use this context to inform tool choices and avoid conflicts.
 
 ### 2. Search for Latest Best Practices
 
-**CRITICAL**: Always search the web for current official information. Tools and frameworks evolve rapidly, and documentation becomes outdated quickly. Use the official documentation as a reference.
+Search the web for current official setup guidance before you choose tools, versions, or project structure, because tools and frameworks change faster than training data. Use the official documentation as the reference.
 
 Search queries should include the current year. Examples:
 

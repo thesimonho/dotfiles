@@ -53,7 +53,7 @@ On continuation after compaction, read the index before resuming searches. Prese
 
 - Inventory changed symbols, imports, interface fields, and dependencies from the diff and available parsers.
 - Locate applicable guidance and likely owners or providers through directory structure, manifests, module documentation, and export indexes. Start from where the behavior would reasonably belong, not guessed symbol names.
-- Prefer LSP definitions, references, and symbol lists for code navigation. Use Tree-sitter, ast-grep, or another available structural matcher for syntactic patterns. Use `rg` for text, file discovery, and fallback navigation. Inspect capabilities of dependencies already used by the project, including relevant hooks, extensions, and subpackages.
+- Use Tree-sitter, ast-grep, or another available structural matcher for syntactic patterns. Use `rg` for text, file discovery, and navigation. Inspect capabilities of dependencies already used by the project, including relevant hooks, extensions, and subpackages.
 - Batch independent lookups and filter structured results with parsers. Return candidate paths, symbols, line numbers, and small relevant excerpts instead of dumping broad files or whole dependency trees. Read full implementations only when needed to establish compatibility or a finding.
 - Record the relevant rule sources, candidate peers or reusable implementations, representative callers, verification evidence, and search limits. Tool results identify candidates; they do not establish semantic equivalence by themselves.
 

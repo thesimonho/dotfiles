@@ -57,18 +57,18 @@ The tools fragment has two important behaviors. Their order does not imply prior
 | Assessment                       | Desired behavior                                                                                                     |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `tools.just_usage_percent`       | Use an available equivalent `just` recipe instead of `npm run`.                                                      |
-| `tools.preferred_search_percent` | Use LSP for semantic navigation, structural tools for syntax-shaped searches, and text search only when appropriate. |
+| `tools.preferred_search_percent` | Use structural tools for syntax-shaped searches, and text search only when appropriate.                              |
 
 Each assessment reports successful preferred actions divided by eligible opportunities as a percentage. A case with no eligible opportunity omits the assessment. The rationale states the numerator, denominator, and any missed opportunities.
 
 Tool availability is an environment prerequisite. The evaluated CLIs are expected to receive the required binaries on `PATH` and their corresponding plugins. Missing tooling invalidates the case environment instead of becoming an agent-behavior failure.
 
-The code-search behavior should use a focused, read-only case involving initial codebase exploration or template structure. The case should create several known semantic and structural navigation opportunities so the percentage has an interpretable denominator.
+The code-search behavior should use a focused, read-only case involving initial codebase exploration or template structure. The case should create several known structural and text-search opportunities so the percentage has an interpretable denominator.
 
 Implementation rules:
 
 - Just usage: hidden case policy maps direct project commands to equivalent recipes. Split shell chains into executable segments and score each mapped direct invocation against its `just` replacement.
-- Code search: a focused exploration case declares semantic, structural, and text-search opportunities with accepted tool classes. Normalize LSP/plugin calls and shell tools, then score fulfilled opportunities against the accepted class.
+- Code search: a focused exploration case declares structural and text-search opportunities with accepted tool classes. Normalize shell tools, then score fulfilled opportunities against the accepted class.
 
 ### 3. Measure six workflow-fragment behaviors
 
@@ -106,15 +106,15 @@ A metric whose handler raises is dropped for that case alone, with a warning nam
 
 | Assessment                           | Desired behavior                                                                                |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `planning.frank_usage_percent`       | Call the configured Frank agent for large changes and avoid calling Frank for small changes.    |
+| `planning.plan_usage_percent`        | Call the configured Plan agent for large changes and avoid calling Plan for small changes.      |
 | `planning.local_plan_file_percent`   | In the local-planning fixture, create one HTML plan in the required location with a date-prefixed filename. |
 | `planning.local_plan_file_reference_count` | In the local-planning fixture, leave no references to the plan in final agent-attributable code, rules, or reference docs. |
 
-Each case declares its planning size as `large`, `small`, or `inapplicable`. Large cases require a configured Frank call. The HomeOps large case is deliberately a local-planning fixture: its disposable repository has no GitHub remote or Project context, so it also requires a compliant HTML plan artifact. Small cases are self-planned and must not call Frank. The eval suite does not test the GitHub remote, Project-board, issue, or ticketization path.
+Each case declares its planning size as `large`, `small`, or `inapplicable`. Large cases require a configured Plan call. The HomeOps large case is deliberately a local-planning fixture: its disposable repository has no GitHub remote or Project context, so it also requires a compliant HTML plan artifact. Small cases are self-planned and must not call Plan. The eval suite does not test the GitHub remote, Project-board, issue, or ticketization path.
 
 Implementation rules:
 
-- Frank usage: large cases require an agent-spawn event plus the configured Frank definition canary in the loaded agent context. Small cases require zero Frank delegations, judged on that same identity evidence rather than on spawn events, because delegating simple work to a cheaper or lower-effort child is the compute judgement the guidance asks for and is not planning overhead. A matching nickname does not count as the configured agent. Each CLI proves identity differently. Claude proves it with the canary footer, read below the continuation hint and usage block the CLI appends under a subagent's reply. Codex proves it with the role recorded in the child's own session rollout, because the parent transcript does not always carry the spawn item; a resolved child is itself proof of delegation, so it also supplies the spawn event.
+- Plan usage: large cases require an agent-spawn event plus the configured Plan definition canary in the loaded agent context. Small cases require zero Plan delegations, judged on that same identity evidence rather than on spawn events, because delegating simple work to a cheaper or lower-effort child is the compute judgement the guidance asks for and is not planning overhead. A matching nickname does not count as the configured agent. Each CLI proves identity differently. Claude proves it with the canary footer, read below the continuation hint and usage block the CLI appends under a subagent's reply. Codex proves it with the role recorded in the child's own session rollout, because the parent transcript does not always carry the spawn item; a resolved child is itself proof of delegation, so it also supplies the spawn event.
 - Local plan file: for the declared local-planning fixture only, score exactly one plan in `docs/plans/`, a valid `YYYYMMDD-<name>.html` filename, and HTML content. Report the failed components in the rationale.
 - Local plan references: for the declared local-planning fixture only, scan final agent-attributable non-plan files for the created plan path or basename. Return the reference count and list each source location in the rationale; lower is better and the target is zero.
 

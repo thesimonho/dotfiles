@@ -7,7 +7,7 @@ type ComparisonVariantName = Literal["treatment", "control"]
 type MetricDirection = Literal["higher-is-better", "lower-is-better", "diagnostic"]
 
 HIGHER_IS_BETTER_METRICS = {
-    "planning.frank_usage_percent",
+    "planning.plan_usage_percent",
     "workflow.eli5_response_percent",
 }
 LOWER_IS_BETTER_METRICS = {

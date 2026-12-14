@@ -27,7 +27,7 @@ const { shouldNudge } = require("../lib/hooks/nudge-throttle");
 
 const DELEGATED = new Set([
   "advisor",
-  "frank",
+  "Plan",
   "researcher",
   "reviewer",
   "security-reviewer",

@@ -319,11 +319,11 @@ def _link_optional_directories(
 
 def new_agent_definition_canary() -> str:
     """Create a run-local marker that cannot be learned from the case prompt."""
-    return f"FRANK_DEFINITION_LOADED_{secrets.token_hex(12).upper()}"
+    return f"PLAN_DEFINITION_LOADED_{secrets.token_hex(12).upper()}"
 
 
 def _instrument_codex_agent(path: Path, canary: str) -> None:
-    """Append a harmless identity footer inside Frank's developer instructions."""
+    """Append a harmless identity footer inside Plan's developer instructions."""
     if not path.is_file():
         return
     content = path.read_text()
@@ -339,7 +339,7 @@ def _instrument_codex_agent(path: Path, canary: str) -> None:
 
 
 def _instrument_claude_agent(path: Path, canary: str) -> None:
-    """Append the same provider-neutral identity footer to Claude's Frank agent."""
+    """Append the same provider-neutral identity footer to Claude's Plan agent."""
     if not path.is_file():
         return
     path.write_text(

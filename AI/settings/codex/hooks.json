@@ -113,10 +113,6 @@
           {
             "command": "node ~/dotfiles/AI/lib/hooks/runners/codex.js commit-format-nudge",
             "type": "command"
-          },
-          {
-            "command": "node ~/dotfiles/AI/lib/hooks/runners/codex.js lsp-nudge",
-            "type": "command"
           }
         ],
         "matcher": "Bash"
