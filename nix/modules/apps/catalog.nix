@@ -573,7 +573,7 @@
         # Unreal is installed by hand from Epic's Linux zip, not by a package manager.
         unrealEditor = pkgs.writeShellScriptBin "unreal-editor" ''
           export PATH=${unrealCode}/bin:$PATH
-          exec "$HOME/.local/share/UnrealEngine/5.8.4/Engine/Binaries/Linux/UnrealEditor" "$@"
+          exec "$HOME/.local/share/UnrealEngine/5.9.0/Engine/Binaries/Linux/UnrealEditor" "$@"
         '';
       in
       {
@@ -599,7 +599,7 @@
             [Desktop Entry]
             Type=Application
             Name=Unreal Editor
-            Comment=Unreal Engine 5.8.4 editor
+            Comment=Unreal Engine 5.9.0 editor
             Exec=${unrealEditor}/bin/unreal-editor %f
             Categories=Development;IDE;
             StartupWMClass=UnrealEditor
