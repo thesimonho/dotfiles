@@ -5,7 +5,7 @@
 These are the core principles you must follow for your work:
 
 1. Define success criteria.
-2. Don't assume. Don't hide confusion. Surface tradeoffs.
+2. Don't assume - confirm decisions first. It's faster than needing to undo work.
 3. Minimum code that solves the problem. Nothing speculative.
 4. Keep changes focused. When work exposes nearby duplication, an oversized file, or a misleading boundary, make a small related improvement if you can verify it safely. Do not expand the task into a broad refactor without authorization.
 

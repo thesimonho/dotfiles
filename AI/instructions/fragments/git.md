@@ -11,6 +11,8 @@ Treat every new worktree, and every worktree moved to a different commit, as a f
 
 ## Branch Workflow
 
+Always fetch the latest commit before starting work.
+
 You _cannot_ push directly to main, don't even try.
 
 ## Committing
