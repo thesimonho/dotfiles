@@ -74,6 +74,8 @@ in
       contributions.desktopEntries =
         if os == "arch" then
           { "com.anthropic.Claude" = ./launchers/com.anthropic.Claude.desktop; }
+        else if os == "fedora" then
+          { claude-desktop-unofficial = ./launchers/claude-desktop-unofficial.desktop; }
         else
           { };
       contributions.nativePackages = {

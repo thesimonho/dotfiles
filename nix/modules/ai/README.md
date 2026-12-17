@@ -17,7 +17,7 @@ Client UI changes remain local unless deliberately added to the tracked baseline
 
 The `agents` bundle installs the official `chatgpt` RPM from OpenAI's signed repository. That source is used only for the initial DNF transaction. The RPM owns its update repository, so a manually installed copy stays in place without a second repository. The Fedora launcher uses the RPM's `chatgpt.desktop` ID and `/usr/bin/chatgpt` command. Arch keeps its separate community package and launcher.
 
-Anthropic publishes a Debian package for its Linux beta. Fedora uses the signed `claude-desktop-unofficial` RPM from [Claude Desktop for Linux](https://github.com/aaddrick/claude-desktop-debian), a community repack of Anthropic's Linux app. The RPM supplies its own launcher and uses Claude sign-in. It does not get the Arch launcher's 1Password injection.
+Anthropic publishes a Debian package for its Linux beta. Fedora uses the signed `claude-desktop-unofficial` RPM from [Claude Desktop for Linux](https://github.com/aaddrick/claude-desktop-debian), a community repack of Anthropic's Linux app. It uses Claude sign-in. The Fedora launcher overrides the RPM's `claude-desktop-unofficial.desktop` ID to inject 1Password credentials at startup. Running `/usr/bin/claude-desktop-unofficial` directly skips the injection, so each wrapped command, such as `gh`, can prompt separately.
 
 ## Secret-enabled desktop launchers
 
