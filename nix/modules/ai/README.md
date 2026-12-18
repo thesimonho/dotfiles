@@ -17,7 +17,15 @@ Client UI changes remain local unless deliberately added to the tracked baseline
 
 The `agents` bundle installs the official `chatgpt` RPM from OpenAI's signed repository. That source is used only for the initial DNF transaction. The RPM owns its update repository, so a manually installed copy stays in place without a second repository. The Fedora launcher uses the RPM's `chatgpt.desktop` ID and `/usr/bin/chatgpt` command. Arch keeps its separate community package and launcher.
 
-Anthropic publishes a Debian package for its Linux beta. Fedora uses the signed `claude-desktop-unofficial` RPM from [Claude Desktop for Linux](https://github.com/aaddrick/claude-desktop-debian), a community repack of Anthropic's Linux app. It uses Claude sign-in. The Fedora launcher overrides the RPM's `claude-desktop-unofficial.desktop` ID to inject 1Password credentials at startup. Running `/usr/bin/claude-desktop-unofficial` directly skips the injection, so each wrapped command, such as `gh`, can prompt separately.
+## Claude Desktop
+
+Linux hosts use `claude-desktop-extra` from [claude-desktop-extra](https://github.com/patrickjaja/claude-desktop-extra), a community repack of Anthropic's Linux app with extra features. Fedora installs the RPM from the project's signed DNF repository. Arch installs the AUR package, which repackages a prebuilt release tarball. The project has no macOS build, so macOS keeps the official Homebrew cask.
+
+Both Linux packages use the `com.anthropic.Claude.desktop` ID and the `/usr/bin/claude-desktop` command, so they share one launcher override that injects 1Password credentials at startup. Running `/usr/bin/claude-desktop` directly skips the injection, so each wrapped command, such as `gh`, can prompt separately.
+
+The package conflicts with any other package that provides `claude-desktop`. DNF does not replace the old package by itself: remove it before the first switch. On Arch, accept the prompt to replace it.
+
+The local Cowork VM needs QEMU, UEFI firmware, and `virtiofsd`. These are weak dependencies on Fedora and optional dependencies on Arch, where they must be installed separately.
 
 ## Secret-enabled desktop launchers
 

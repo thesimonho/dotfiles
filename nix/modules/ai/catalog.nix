@@ -72,21 +72,19 @@ in
         "vault.developer-tools"
       ];
       contributions.desktopEntries =
-        if os == "arch" then
-          { "com.anthropic.Claude" = ./launchers/com.anthropic.Claude.desktop; }
-        else if os == "fedora" then
-          { claude-desktop-unofficial = ./launchers/claude-desktop-unofficial.desktop; }
+        if os == "darwin" then
+          { }
         else
-          { };
+          { "com.anthropic.Claude" = ./launchers/com.anthropic.Claude.desktop; };
       contributions.nativePackages = {
-        # CachyOS supplies the native Cowork VM dependencies and firmware paths.
-        arch.pacman = [ "claude-desktop" ];
+        # Repackages upstream's prebuilt, checksum-pinned release tarball.
+        arch.aur = [ "claude-desktop-extra" ];
         darwin.homebrew.casks = [ "claude" ];
         fedora.dnf = {
-          packages = [ "claude-desktop-unofficial" ];
+          packages = [ "claude-desktop-extra" ];
           repositories.claude-desktop = {
-            baseurl = "https://pkg.claude-desktop-debian.dev/rpm/$basearch";
-            gpgkey = "https://pkg.claude-desktop-debian.dev/KEY.gpg";
+            baseurl = "https://patrickjaja.github.io/claude-desktop-extra/rpm/";
+            gpgkey = "https://patrickjaja.github.io/claude-desktop-extra/gpg-key.asc";
             repoGpgCheck = true;
           };
         };
