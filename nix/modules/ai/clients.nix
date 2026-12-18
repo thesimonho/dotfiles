@@ -29,10 +29,13 @@ let
     claude =
       client:
       let
+        # Claude reads ~/.claude.json unless CLAUDE_CONFIG_DIR moves it into the config directory.
+        userConfigPath =
+          if client.configDir == ".claude" then ".claude.json" else "${client.configDir}/.claude.json";
         configApplyPackage = pkgs.writeShellScriptBin "${client.name}-mcp-apply" ''
           exec ${pkgs.python3}/bin/python3 ${./scripts/merge-claude-mcp.py} \
             ${lib.escapeShellArg "${dotfiles}/AI/settings/claude/mcp.json"} \
-            ${lib.escapeShellArg "${config.home.homeDirectory}/${client.configDir}/.claude.json"} \
+            ${lib.escapeShellArg "${config.home.homeDirectory}/${userConfigPath}"} \
             ${lib.escapeShellArg "${config.xdg.stateHome}/dotfiles/claude/${client.name}-managed-mcp.json"}
         '';
       in
