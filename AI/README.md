@@ -21,6 +21,8 @@ Secret references belong to their owning application in the Nix catalogs. `secre
 
 A catalog `command` gives the absolute real executable. Nix generates a higher-priority wrapper under the same binary name for applications with secrets. Desktop entries and actions use the same application's generated launcher. Normal commands and menu entries therefore work for users and agents. Native macOS Dock/Finder injection is not implemented.
 
+Every wrapped command also gets a `NAME-unwrapped` version, such as `claude-unwrapped`, that runs the real executable without the launcher, so nothing is fetched from 1Password. It still inherits credentials already present in the calling environment.
+
 Launchers reuse nonempty inherited values and fetch only missing or unresolved values through official `op run`. Interactive launches disable output masking to preserve terminal behavior; never print credentials. No shell plugins or marker are used. Fresh manual invocations may prompt separately. A long-lived IDE/agent receives its groups at launch and passes them to local descendants without more retrieval. Fully quit apps to pick up rotations; locking 1Password does not revoke existing copies. VM, remote, and isolated runtimes need separate verification.
 
 `with-secrets COMMAND [ARG...]` is an optional manual launcher for the combined configured vaults. Agents should run commands normally. The handwritten `AI/secrets.env` and Environment-ID helper interface are retired.

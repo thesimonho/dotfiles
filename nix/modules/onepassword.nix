@@ -39,14 +39,26 @@ let
         ${lib.escapeShellArg cfg.cliPath} "$@"
     '';
   launchers = lib.mapAttrs (name: app: makeLauncher name (refsFor app)) cfg.applications;
-  cliWrappers = lib.mapAttrsToList (
-    name: app:
-    lib.hiPrio (
-      pkgs.writeShellScriptBin (baseNameOf app.command) ''
-        exec ${launchers.${name}}/bin/with-secrets ${lib.escapeShellArg app.command} "$@"
-      ''
-    )
-  ) (lib.filterAttrs (_: app: app.command != null && refsFor app != { }) cfg.applications);
+  # Each wrapped CLI keeps its name; NAME-unwrapped runs the same executable without the launcher.
+  cliWrappers = lib.concatLists (
+    lib.mapAttrsToList (
+      name: app:
+      let
+        binary = baseNameOf app.command;
+        command = lib.escapeShellArg app.command;
+      in
+      [
+        (lib.hiPrio (
+          pkgs.writeShellScriptBin binary ''
+            exec ${launchers.${name}}/bin/with-secrets ${command} "$@"
+          ''
+        ))
+        (pkgs.writeShellScriptBin "${binary}-unwrapped" ''
+          exec ${command} "$@"
+        '')
+      ]
+    ) (lib.filterAttrs (_: app: app.command != null && refsFor app != { }) cfg.applications)
+  );
 
 in
 {
