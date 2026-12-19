@@ -64,6 +64,7 @@ install_apps() {
   go install golang.org/x/tools/gopls@latest || warn "gopls install failed"
 
   NIXPKGS_ALLOW_UNFREE=1 nix profile install --impure nixpkgs#_1password-cli || warn "1password install failed"
+  nix profile install nixpkgs#mise || warn "mise install failed"
 }
 
 setup_claude() {
@@ -121,6 +122,4 @@ for client in "$@"; do
     ;;
   esac
 done
-if [ "$CLAUDE_READY" = 1 ]; then
-  install_apps
-fi
+install_apps
