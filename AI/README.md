@@ -17,7 +17,7 @@ This directory contains agent instructions, settings, skills, hooks, scripts, an
 
 Secret references belong to their owning application in the Nix catalogs. `secrets.provides` maps environment names to `op://` references; values remain in 1Password. Applications automatically receive their own provided secrets. `secrets.requires` imports providers by qualified catalog name or groups through `vault.NAME`. Imported providers contribute only their own references, not their requirements.
 
-`my.onepassword.vaults.models` contains OpenAI (Codex) and TypeSafe. `developer-tools` contains GitHub, Hugging Face, and Cloudflare. These are Nix access groups, distinct from 1Password vaults. Conflicting variable definitions and unknown references fail evaluation. Rename references when a 1Password vault, item, or field name changes.
+`my.onepassword.vaults.models` contains Anthropic, OpenAI (Codex), and TypeSafe. Claude Code receives this group, so it may use `ANTHROPIC_API_KEY` (API billing) instead of a subscription login. `developer-tools` contains GitHub, Hugging Face, and Cloudflare. These are Nix access groups, distinct from 1Password vaults. Conflicting variable definitions and unknown references fail evaluation. Rename references when a 1Password vault, item, or field name changes.
 
 A catalog `command` gives the absolute real executable. Nix generates a higher-priority wrapper under the same binary name for applications with secrets. Desktop entries and actions use the same application's generated launcher. Normal commands and menu entries therefore work for users and agents. Native macOS Dock/Finder injection is not implemented.
 

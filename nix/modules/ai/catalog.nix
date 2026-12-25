@@ -48,7 +48,11 @@ in
 
   applications = {
     typesafe = {
-      secrets.provides.TYPESAFE_API_KEY = "op://Personal/TypeSafe/api_token";
+      secrets.provides.TYPESAFE_API_KEY = "op://Personal/TypeSafe API/api_token";
+      bundles = [ "cli" ];
+    };
+    anthropic = {
+      secrets.provides.ANTHROPIC_API_KEY = "op://Personal/Claude API/API Key";
       bundles = [ "cli" ];
     };
     wrangler = {
@@ -102,7 +106,7 @@ in
     };
     codex = {
       command = "${llmAgents.codex}/bin/codex";
-      secrets.provides.OPENAI_API_KEY = "op://Personal/OpenAI/API Key";
+      secrets.provides.OPENAI_API_KEY = "op://Personal/OpenAI API/API Key";
       secrets.requires = [
         "vault.models"
         "vault.developer-tools"

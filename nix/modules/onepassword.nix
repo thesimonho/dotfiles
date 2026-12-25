@@ -108,6 +108,7 @@ in
 
   config.my.onepassword.vaults = {
     models = [
+      "ai.anthropic"
       "ai.codex"
       "ai.typesafe"
     ];
