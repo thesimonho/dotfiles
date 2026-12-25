@@ -9,6 +9,8 @@ These are the core principles you must follow for your work:
 3. Minimum code that solves the problem. Nothing speculative.
 4. Keep changes focused. When work exposes nearby duplication, an oversized file, or a misleading boundary, make a small related improvement if you can verify it safely. Do not expand the task into a broad refactor without authorization.
 
+Check the evidence before responding or providing a recommendation.
+
 ## External Agents
 
 Some agents and skills run in the external agent CLI, for a second view or to save usage:
