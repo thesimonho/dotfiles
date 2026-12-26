@@ -381,7 +381,8 @@
   "autoMode": {
     "allow": [
       "$defaults",
-      "Running the openai-codex plugin's codex-companion.mjs task command with --prompt-file to send this repository's content to OpenAI Codex is allowed: it is the user's configured delegation flow."
+      "Running the openai-codex plugin's codex-companion.mjs task command with --prompt-file to send this repository's content to OpenAI Codex is allowed: it is the user's configured delegation flow.",
+      "Running the current project's own dev tasks, tests, simulations and builds is allowed, including long, hidden or detached background runs (for example through systemd-run or setsid), and including runs that call Claude Haiku or Sonnet on my subscription. Each run must be started from the project's own checkout or its worktrees, have a time limit or stop by itself, and leave existing user data and saves unchanged."
     ],
     "environment": [
       "$defaults",
