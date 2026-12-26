@@ -39,7 +39,7 @@ The native config owns discovery, event registration, matchers, trust, timeouts,
 | `coupling-surface`          | PostToolUse | nudge  | reminder for a doc's `agent.on-change` area, per coupling (hourly)     |
 | `verify-track`              | PostToolUse | state  | record code edits + verify runs for verify-gate                        |
 | `lint-config-files`         | PostToolUse | nudge  | run the matching linter after a config edit                            |
-| `check-file-size`           | PostToolUse | nudge  | flag a source file over 800 lines                                      |
+| `check-file-size`           | PostToolUse | nudge  | review or split a large source file (hourly per file; limits in the hook) |
 | `no-hard-linebreaks`        | PostToolUse | nudge  | flag hard-wrapped markdown                                             |
 | `delete-branch-nudge`       | PostToolUse | nudge  | delete the local branch after a merge                                  |
 

@@ -95,7 +95,38 @@ script = "<cleanup command>"
 - Preserve an existing glossary exactly; do not empty or replace it.
 - Keep the new glossary truly blank until project domain terms are resolved.
 
-### 10. Report the result
+### 10. Create the architecture doc
+
+- Create `docs/architecture.md` from the template below if neither it nor an equivalent exists. Preserve an existing architecture doc exactly.
+- Replace the `on-change` globs with the scaffold's real source directories, relative to the project root. The hooks use them to show this doc when an agent works on the source.
+- Keep the headings and leave the sections empty. Do not invent systems or boundaries before the user decides them.
+
+```markdown
+---
+agent:
+  instruction: Check this doc before you add a system, shared value, or cross-module import. Update it in the same change.
+  on-change:
+    - "src/**"
+---
+
+# Architecture
+
+## Systems
+
+| System | Owns | Location | Tunable values |
+| --- | --- | --- | --- |
+
+## Boundaries
+
+| Rule | Checked by |
+| --- | --- |
+
+## Decisions
+```
+
+Turn on a circular import check in the project's normal lint command. Use the compiler or a linter that the scaffold already installed when it can do this. Otherwise ask the user before you add a tool, such as dependency-cruiser for TypeScript or import-linter for Python. Add other import rules later, when the Boundaries table gets its first rule.
+
+### 11. Report the result
 
 Summarize:
 
@@ -105,5 +136,6 @@ Summarize:
 - the GitHub Project created or reused;
 - what was scaffolded and how it was verified;
 - the runtime pins and repository baseline files created or preserved;
-- whether `docs/glossary.md` was created or preserved;
+- whether `docs/glossary.md` and `docs/architecture.md` were created or preserved;
+- which circular import check runs, or why there is none;
 - any incomplete step and the exact action needed to unblock it.

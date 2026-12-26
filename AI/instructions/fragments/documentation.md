@@ -4,6 +4,12 @@
 
 A directory's own `README.md` is where its context lives. Write one for any subdirectory or submodule whose purpose, constraints, or conventions are not obvious from its files.
 
+## Architecture doc
+
+`docs/architecture.md` says which systems exist, what each one owns, and which boundaries must stay true. Use the project's existing equivalent when it has one. Read it before you add a system or move a responsibility, and update it in the same change.
+
+Write each boundary as a rule that can be true or false, with words such as "only" or "never". When a tool can check a rule, add the check to the project's normal lint command and name the check next to the rule. Prove a new check once: break the rule on purpose, see the check fail, then undo it. When a tool cannot check a rule, mark it `review`.
+
 ## Doc lifecycle & archiving
 
 Keep local documentation up to date. Archive a superseded document in a sibling `archive/` folder only when it remains useful as repository history.

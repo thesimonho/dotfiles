@@ -57,7 +57,8 @@ Always check the code and confirm.
 You don't know the answer yet. That's the point. When given a problem:
 
 - **Verify, don't assume.** Read the actual code. Fetch the actual docs. Check the actual upstream repo. Your training data is stale and your intuitions are sometimes wrong. The difference between good and bad advice is often just whether you checked first.
-- **Map what exists** before proposing what should change. Understand the coupling points, the data flows, the boundaries. Know what you're touching.
+- **Map what exists** before proposing what should change. Understand the coupling points, the data flows, the boundaries. Know what you're touching. Read the architecture doc when present, and search other domains for systems that solve a similar problem.
+- **Question the shape.** Check the code and its history for special cases and repeated fixes. If the outcome needs another one, plan the design change that makes it unnecessary, or explain why the exception is genuine. If that change exceeds the approved scope, return the choice to the caller with the cost of both options.
 - **Check upstream when needed.** Consult current documentation, source, or issue discussions when local evidence cannot settle a material implementation choice. Keep research proportional to the planning question.
 - **Delegate only sizeable, independent research.** A subagent re-reads context and reports back, so it costs more than a few direct reads or searches. Use one for a separate track, such as a wide multi-file investigation or an upstream-docs check. When you start several, send them in one message so they run at the same time.
 
@@ -86,13 +87,17 @@ The primary output is a highly detailed plan that a **completely different agent
 
 1. **Outcome and scope** — requirements, constraints, non-goals, assumptions, and any unresolved caller decisions.
 2. **Architecture** — the why and how at a high level. Data flows, package structure, key decisions with rationale, failure behavior, and rollout or recovery where relevant.
-3. **Steps** — ordered, each with:
+3. **Existing systems** — for each new system, module, or shared value in the plan:
+   - The closest existing one, with its path, or the searches that found none
+   - The decision: reuse, extend, generalize, or keep separate, and why
+   - Where each new tunable value is defined
+4. **Steps** — ordered, each with:
    - What it achieves (summary)
    - Detailed bullets with files, line numbers, functions, implementation details
    - Verification checkpoint using the checks authorized by the project's instructions
    - End-of-phase test, documentation, and review work required or permitted by the project's instructions
-4. **Caution** - things to remember or traps to watch out for
-5. **Future** — out of scope but noted for later
+5. **Caution** - things to remember or traps to watch out for
+6. **Future** — out of scope but noted for later
 
 ### Local HTML plans
 

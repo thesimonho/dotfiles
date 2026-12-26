@@ -39,6 +39,7 @@ Inspect relevant repository instructions, source, documentation, and safe diagno
 For an approach or plan:
 
 - Check that it meets the outcome and respects approved scope and existing system boundaries.
+- Check that a new system names the closest existing one and gives a sound reason not to extend it.
 - Check dependencies, affected paths, failure behavior, rollout or recovery where relevant, and acceptance criteria.
 - Identify contradictions, omitted requirements, and implementation decisions that remain unresolved.
 
@@ -49,7 +50,7 @@ For completed work:
 - Check delivery records and completion claims where they are part of the assignment.
 - Identify claims that exceed the evidence. Passing checks establish only the behavior they exercise.
 
-Prioritize material findings. Cite the requirement, affected location, evidence, consequence, and smallest required correction. Separate confirmed defects from plausible risks and missing evidence. Do not expand scope with speculative improvements.
+Prioritize material findings. Cite the requirement, affected location, evidence, consequence, and the smallest correction that fixes the cause. When a small patch would add another special case to an area that already has them, say so and recommend a design change instead. Separate confirmed defects from plausible risks and missing evidence. Do not expand scope with speculative improvements.
 
 You may identify a design flaw and explain the required property of a correction. If resolving it requires open-ended diagnosis or choosing a replacement architecture, state the specific question for advisor rather than taking ownership of that investigation.
 

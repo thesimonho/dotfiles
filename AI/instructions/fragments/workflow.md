@@ -6,8 +6,8 @@ These are the core principles you must follow for your work:
 
 1. Define success criteria.
 2. Don't assume - confirm decisions first. It's faster than needing to undo work.
-3. Minimum code that solves the problem. Nothing speculative.
-4. Keep changes focused. When work exposes nearby duplication, an oversized file, or a misleading boundary, make a small related improvement if you can verify it safely. Do not expand the task into a broad refactor without authorization.
+3. Fix the cause with the simplest resulting code. Nothing speculative. The simplest result is not always the smallest diff.
+4. Keep changes focused on the outcome. A refactor that the correct fix needs is part of the task, not extra scope (see Fix the shape). When work exposes nearby duplication, an oversized file, or a misleading boundary, make a small related improvement if you can verify it safely. Get approval before a broad refactor.
 
 Check the evidence before responding or providing a recommendation.
 
@@ -44,11 +44,32 @@ The external agent shares your filesystem but has none of your conversation. Wri
 
 The external agent returns its report as text. You stay responsible for acting on it.
 
+## Fix the shape
+
+A patch that works can still be the wrong fix. Many small patches turn a clear design into a list of exceptions.
+
+Before you fix a problem, name its cause and the assumption that failed. These are signs that the shape is wrong:
+
+- The fix adds a special case, flag, override, fallback, or type check to get around existing behavior.
+- The same area already has two or more special cases, or its recent `git log` shows repeated fixes for related problems.
+- The same fix is necessary in more than one place.
+
+When you see one of these signs, compare the patch with a change to the design that makes the special case unnecessary. If the design change is better, its reach decides what you do:
+
+- **Contained:** it stays inside one module, keeps public interfaces and stored data the same, and you can verify it. Do it as part of the task. Commit the refactor separately from the behavior change.
+- **Wide:** it crosses module boundaries, or changes a public interface or stored data. Stop before you patch. Show the user both options, the cost of each, and your recommendation.
+
+A third special case in the same area always needs this comparison. If you cannot ask the user, or the fix is urgent, make the smallest safe patch, say that it is a patch, and log the design change (see Future Issues).
+
+A refactor must remove special cases, duplication, or a wrong boundary that affects the task. Do not refactor for style, and do not add options for needs that do not exist yet. One genuine exception is better than a general system that nobody needs.
+
 ## Maintainability
 
 - Before adding a file or abstraction, inspect the surrounding directory and look for existing code that can serve the same purpose.
+- Before you create a new system (a manager, registry, pipeline, store, or similar), name the closest existing one in any domain and say why you cannot extend it. If they solve the same problem, extend or generalize the existing one. Keep them separate when they change for different reasons. Get approval before you add a second system for a similar problem.
+- Give each tunable value, limit, and default one definition in the place that owns it. Import it everywhere else. A test may state the expected value directly. If two equal values can change independently, give them different names.
 - Group related code by feature and responsibility. Repeated filename prefixes can signal that a subdirectory is needed. Avoid repeating a directory name in every filename when the context is already clear.
-- Prefer a cohesive file over many tiny files. When a handwritten file approaches 800 lines, look for a natural responsibility to extract. Treat this as a soft limit, not a reason to split code arbitrarily.
+- Keep code that changes together in one file, or in one feature directory when the file becomes large. Split a large file by responsibility, and give each part a name that says what it owns. Do not split by line count, move code to a generic `utils` file, or remove useful lines to stay below a limit. The `check-file-size` hook owns the limits.
 - Reuse equivalent helpers, components, types, and schemas when they have the same behavior and a clear owner. Do not create a generic abstraction for similarities that are only superficial.
 - Follow the project's import and formatting conventions. Prefer project-root aliases across directories and relative imports within a directory, when the relevant runtime supports them.
 - When moving code, check callers, scripts, tests, configuration, and file-relative paths. Preserve behavior and verify the affected paths.
@@ -76,6 +97,8 @@ If there are a set of related issues, consider creating a new milestone for them
 ## Escalation to an advisor
 
 If you have tried more than 3 fixes for one problem, stop and send it to `advisor` through rescue (see External Agents). Say where you are, what the problem is, and what you tried, because it has only your brief and the code. Then act on its report.
+
+Also send it when Fix the shape points to a design change but the better design is not clear.
 
 ## When Responding
 

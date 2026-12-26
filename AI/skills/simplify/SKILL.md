@@ -58,6 +58,8 @@ Look for newly written code that should reuse existing project behavior:
 - Existing helpers, utilities, hooks, components, commands, constants, schemas, or domain services that already solve the problem.
 - Duplicate or near-duplicate functions introduced by the change.
 - Inline logic that hand-rolls common behavior such as path handling, string parsing, environment checks, type guards, date handling, validation, or request shaping.
+- A new system that solves a problem another domain already solved. Compare purpose, not names, and accept systems that change for different reasons.
+- A tunable value, limit, or default that is defined in more than one place.
 - Similar patterns in utility directories, shared modules, and files adjacent to the changed code.
 
 Prefer existing local APIs over new abstraction. Recommend a new helper only when duplication is real and the helper has a clear owner.
@@ -69,7 +71,8 @@ Look for maintainability and local-standard issues:
 - Redundant state or cached values that can be derived directly.
 - Parameter sprawl that threads context through too many layers.
 - Copy-paste blocks with slight variation.
-- Leaky abstractions or module boundary violations.
+- Leaky abstractions or module boundary violations, including rules in the architecture doc.
+- A fix that adds another special case, flag, override, or fallback to an area that already has them. Check the file's recent history, name the assumption that they all work around, and recommend a design change instead of a tidier patch.
 - Files placed away from related feature code, redundant filename prefixes, or a growing file that has a natural, cohesive split. Consider nearby existing files and feature boundaries before recommending a move or extraction.
 - Stringly typed logic where constants, enums, unions, schemas, or typed helpers already exist.
 - Unnecessary JSX wrappers or elements that add no layout value when child component props already express the layout.
